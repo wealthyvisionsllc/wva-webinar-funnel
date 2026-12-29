@@ -1,0 +1,26 @@
+export const trackingEvents = [
+  "page_view",
+  "landing_page_viewed",
+  "registration_cta_clicked",
+  "registration_modal_opened",
+  "registration_form_started",
+  "webinar_registration_completed",
+  "special_offer_viewed",
+  "special_offer_checkout_clicked",
+  "checkout_initiated",
+  "course_purchase_completed",
+  "special_offer_declined",
+  "checkout_abandoned",
+  "thank_you_page_viewed",
+  "calendar_action_clicked",
+  "community_invitation_clicked",
+  "webinar_join_clicked",
+  "webinar_attendance_confirmed",
+  "replay_viewed",
+  "mentorship_application_clicked",
+  "application_completed",
+  "strategy_call_booked",
+  "mentorship_enrolled",
+] as const;
+
+export type TrackingEvent = (typeof trackingEvents)[number];

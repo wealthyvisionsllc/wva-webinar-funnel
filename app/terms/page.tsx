@@ -1,0 +1,19 @@
+import { LegalPage } from "@/components/layout/legal-page";
+import { company } from "@/config/app";
+
+export const metadata = { title: "Terms and Conditions" };
+
+export default function TermsPage() {
+  return (
+    <LegalPage
+      title="Terms and Conditions"
+      sections={[
+        ["Agreement", `These terms apply to ${company.name}, operated by ${company.legalName}. By using this site or registering for the masterclass, you agree to these terms.`],
+        ["Educational use", "WVA provides educational material on Futures and Forex trading. Information is general and does not provide investment, tax, or legal advice."],
+        ["Masterclass registration", "The live masterclass is free to register and attend. Purchasing the optional foundational course is never required to attend."],
+        ["Optional course", "The foundational trading course is a separate one-time $49 offer. Read the applicable checkout terms before paying."],
+        ["Responsibility", `You are responsible for your decisions. These terms are governed by the laws of the State of North Carolina. Contact ${company.email}.`],
+      ]}
+    />
+  );
+}

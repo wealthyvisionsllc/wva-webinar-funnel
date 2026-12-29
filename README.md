@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wealthy Visions Academy — Evergreen Webinar Funnel
 
-## Getting Started
+Production-ready evergreen webinar funnel for Wealthy Visions Academy. This is a standalone project and does not modify the existing VSL funnel at `go.wealthyvisions.com`.
 
-First, run the development server:
+Recommended domain: `webinar.wealthyvisions.com`
+
+## Funnel
+
+1. Landing page registration
+2. Optional $49 foundational course offer
+3. Confirmation, calendar, and community invitation
+4. Live Sunday masterclass
+5. Replay and mentorship application follow-up
+
+The free webinar seat is saved **before** the special offer is shown. Purchasing the course is never required to attend.
+
+## Stack
+
+- Next.js App Router, TypeScript, Tailwind CSS
+- Supabase Postgres with row-level security
+- Zod + React Hook Form
+- Vercel-compatible deployment and cron
+
+## Local setup
 
 ```bash
+npm install
+copy .env.example .env.local
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Required local values after Marketplace provisioning:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Supabase URL and keys
+- `APP_SECRET`, `ADMIN_PASSWORD`, `CRON_SECRET`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Development defaults keep live payments and live email disabled.
 
-## Learn More
+## Database
 
-To learn more about Next.js, take a look at the following resources:
+Migrations live in `supabase/migrations`. Apply them with:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run db:migrate
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Public users cannot read contacts, registrations, orders, or communications. Server routes use the service role key.
 
-## Deploy on Vercel
+## Admin
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Visit `/admin/login`. The password is `ADMIN_PASSWORD` in `.env.local`. Unauthenticated users are redirected away from `/admin`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Integrations
+
+Adapters are included for:
+
+- Close or a generic CRM webhook
+- ActiveCampaign email
+- Whop checkout and signed webhooks
+- Configurable webinar access
+- Meta Pixel / GA4 placeholders
+
+If a provider is not configured, the app logs or disables the action instead of inventing a live connection.
+
+## Scheduling
+
+The masterclass defaults to every Sunday at 8:00 PM `America/New_York`. Sessions are generated automatically, stored in UTC, and displayed in Eastern Time. DST is handled with timezone-aware conversion.
+
+A Vercel cron hits `/api/cron/sessions` hourly. Protect it with `CRON_SECRET`.
+
+## Tests and build
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+## Deployment
+
+1. Keep this as its own Vercel project.
+2. Confirm environment variables.
+3. Apply migrations.
+4. Review legal pages.
+5. Do not enable live payments or live email until configuration is verified.
+
+## Content and admin exports
+
+Administrators can update hero copy, FAQs, curriculum, community URL, and video URLs from `/admin/content`. Contacts and registrations support search, filters, and CSV export.
+
+## Remaining production requirements
+
+See `docs/OUTSTANDING.md` for remaining production requirements.

@@ -1,69 +1,245 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { brand } from "@/config/app";
+import { landing } from "@/config/content";
+import { Faq } from "@/components/landing/faq";
+import { HeroCountdown } from "@/components/landing/hero-event";
+import { HeroStage } from "@/components/landing/hero-stage";
+import { IceMethod } from "@/components/landing/ice-method";
+import { StickyCta } from "@/components/landing/sticky-cta";
+import { Stories } from "@/components/landing/stories";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+import { RegisterButton, RegistrationProvider } from "@/components/registration/registration-context";
+import { RegistrationModal } from "@/components/registration/registration-modal";
+import { SessionProvider } from "@/components/webinar/session-context";
+import { getPublicUpcoming } from "@/lib/db/repo";
+import { getPublishedContent } from "@/lib/content/published";
 
-export default function Home() {
+async function HomeContent() {
+  await connection();
+  const [session, content] = await Promise.all([getPublicUpcoming(), getPublishedContent()]);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <SessionProvider initial={session}>
+    <RegistrationProvider>
+      <Header />
+      <main id="main">
+        <section className="hero" id="hero">
+          <div className="hero-wash" />
+          <div className="wrap hero-split drop-anim">
+            <div className="hero-copy">
+              <p className="eyebrow hero-eyebrow">Free live event · Sunday @ 8PM EST</p>
+              <h1>
+                <span>{content.heroTitle}</span>
+                <span className="accent">{content.heroAccent}</span>
+              </h1>
+              <p className="hero-body">{content.heroBody}</p>
+              <div className="hero-cta">
+                <RegisterButton source="hero" className="cta big">
+                  {content.heroCta}
+                </RegisterButton>
+              </div>
+              <ul className="hero-trust">
+                {landing.trust.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <HeroStage />
+          </div>
+        </section>
+
+        <section className="section" id="pillars">
+          <div className="wrap">
+            <header className="section-head section-head--center">
+              <p className="eyebrow rv">{landing.pillars.eyebrow}</p>
+              <h2 className="rv">{landing.pillars.title}</h2>
+            </header>
+            <div className="cards-3">
+              {landing.pillars.items.map(([title, body], index) => (
+                <article className="discover-card rv" key={title}>
+                  <div className="discover-visual">
+                    <span className="num-badge">0{index + 1}</span>
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+            <div className="free-band rv">
+              <div className="free-band-visual" aria-hidden>
+                <div className="free-check">
+                  {landing.pillars.items.map(([title]) => (
+                    <div className="free-check-row" key={title}>
+                      <span>✓</span>
+                      <i />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="free-band-copy">
+                <h3>{landing.pillars.freeLive.title}</h3>
+                <p>{landing.pillars.freeLive.body}</p>
+                <p>{landing.pillars.freeLive.note}</p>
+              </div>
+              <RegisterButton source="workshop-free" className="cta">
+                {content.heroCta}
+              </RegisterButton>
+            </div>
+          </div>
+        </section>
+
+        <section className="section mist" id="why">
+          <div className="wrap split-head">
+            <div>
+              <p className="eyebrow rv">{landing.why.eyebrow}</p>
+              <h2 className="rv">{landing.why.title}</h2>
+              <p className="rv">{landing.why.body}</p>
+              <RegisterButton source="why" className="cta">
+                {content.heroCta}
+              </RegisterButton>
+            </div>
+            <figure className="split-media split-media--crowd rv">
+              <Image
+                src={brand.founderCrowd}
+                alt="Abel Melendez speaking with a group"
+                width={514}
+                height={337}
+              />
+              {landing.why.caption ? <figcaption>{landing.why.caption}</figcaption> : null}
+            </figure>
+          </div>
+          <div className="wrap cards-2" style={{ marginTop: 28 }}>
+            {landing.why.items.map(([title, body], index) => (
+              <article className="reason-card rv" key={title}>
+                <span className="num-badge">{index + 1}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <IceMethod />
+
+        <section className="section founder-band" id="host">
+          <div className="wrap founder-split">
             <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+              className="rv"
+              src={brand.founderStory}
+              alt="Abel Melendez, founder of Wealthy Visions Academy"
+              width={682}
+              height={1024}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            <div>
+              <p className="eyebrow rv">{landing.story.eyebrow}</p>
+              <h2 className="rv">{landing.story.title}</h2>
+              <p className="story-body">{landing.story.body}</p>
+              <p className="story-disclaimer">
+                <span aria-hidden>ⓘ</span>
+                <span>
+                  {landing.story.disclaimer}{" "}
+                  <Link href="/risk">{landing.story.disclaimerLink}</Link>
+                </span>
+              </p>
+              <div className="story-stats">
+                {landing.story.stats.map(([value, label, note]) => (
+                  <div className="story-stat" key={value}>
+                    <strong>{value}</strong>
+                    <span>{label}</span>
+                    {note ? <small>{note}</small> : null}
+                  </div>
+                ))}
+              </div>
+              <p className="story-stats-note">{landing.story.statsNote}</p>
+            </div>
+          </div>
+        </section>
+
+        <Stories />
+
+        <section className="section mist">
+          <div className="wrap">
+            <header className="section-head section-head--center">
+              <h2 className="rv">{landing.fit.title}</h2>
+            </header>
+            <div className="cards-2">
+              <article className="panel card rv">
+                <h3>This is for you if:</h3>
+                <ul>
+                  {landing.fit.yes.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </article>
+              <article className="panel card rv">
+                <h3>This is not for you if:</h3>
+                <ul>
+                  {landing.fit.no.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="how">
+          <div className="wrap center">
+            <h2 className="rv">Three steps.</h2>
+            <div className="hsteps" style={{ marginTop: 36, textAlign: "left" }}>
+              {landing.steps.items.map(([title, body], index) => (
+                <article className="hstep rv" key={title}>
+                  <div className="num">0{index + 1}</div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+            <p>{landing.steps.note}</p>
+          </div>
+        </section>
+
+        <Faq items={content.faqs} />
+
+        <section className="section" id="final">
+          <div className="wrap">
+            <div className="cta-panel rv">
+              <Image
+                src={brand.founderClose}
+                alt="Abel Melendez, founder of Wealthy Visions Academy"
+                width={682}
+                height={1024}
+              />
+              <div className="cta-panel-copy">
+                <h2>{landing.final.title}</h2>
+                {landing.final.body ? <p>{landing.final.body}</p> : null}
+                <HeroCountdown />
+                <div className="section-cta">
+                  <RegisterButton source="final" className="cta cta--light">{landing.final.cta}</RegisterButton>
+                </div>
+                <p>{landing.final.note}</p>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
-    </div>
+      <Footer />
+      <RegistrationModal />
+      <StickyCta />
+    </RegistrationProvider>
+    </SessionProvider>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<main className="section wrap">Loading the masterclass...</main>}>
+      <HomeContent />
+    </Suspense>
   );
 }

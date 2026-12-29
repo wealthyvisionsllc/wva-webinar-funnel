@@ -1,0 +1,31 @@
+export function isProduction() {
+  return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production";
+}
+
+export function isDevelopmentRuntime() {
+  return process.env.NODE_ENV !== "production" || process.env.ALLOW_DEV_ADAPTERS === "true";
+}
+
+export function siteUrl() {
+  return process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+}
+
+export function hasSupabase() {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+export function allowLivePayments() {
+  return process.env.ALLOW_LIVE_PAYMENTS === "true" && Boolean(process.env.WHOP_CHECKOUT_URL);
+}
+
+export function allowLiveEmail() {
+  return process.env.ALLOW_LIVE_EMAIL === "true";
+}
+
+export function cronSecret() {
+  return process.env.CRON_SECRET || "";
+}
+
+export function appSecret() {
+  return process.env.APP_SECRET || process.env.ADMIN_SESSION_SECRET || "dev-only-wva-webinar-secret-change-me";
+}

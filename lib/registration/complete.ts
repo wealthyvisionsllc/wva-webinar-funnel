@@ -1,14 +1,31 @@
+import { googleCalendarUrl } from "@/lib/calendar";
 import { siteUrl } from "@/lib/env";
 import { getAdminDb } from "@/lib/db/client";
 import { updateContact, updateRegistration } from "@/lib/db/repo";
-import { confirmationEmail, sendEmail } from "@/lib/integrations/email";
-import { recordWebinarContact } from "@/lib/integrations/activecampaign";
+import { AC_TAGS, isClientContact, recordWebinarContact } from "@/lib/integrations/activecampaign";
 import { syncRegistrationToCrm } from "@/lib/integrations/crm";
 import { registerZoomAttendee } from "@/lib/integrations/zoom";
+import { formatEasternDateTime } from "@/lib/webinar/timezone";
+import { formatAcDateTime, nurtureEligible, reminderEligibility } from "@/lib/webinar/reminders";
 import type { Contact, WebinarRegistration, WebinarSession } from "@/types/funnel";
 
 export function accessUrlFor(registration: WebinarRegistration) {
   return registration.zoomJoinUrl || `${siteUrl()}/live`;
+}
+
+async function logAcHandoff(registrationId: string, status: "queued" | "skipped" | "failed", reason: string) {
+  const db = getAdminDb();
+  await db
+    .from("scheduled_communications")
+    .update({
+      status,
+      failure_reason: reason,
+      provider_message_id: "activecampaign",
+      attempt_count: 1,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("webinar_registration_id", registrationId)
+    .eq("channel", "email");
 }
 
 export async function completeRegistrationSideEffects(input: {
@@ -34,7 +51,12 @@ export async function completeRegistrationSideEffects(input: {
         zoom_join_url: zoom.joinUrl,
         zoom_sync_status: "synced",
       });
-      registration = { ...registration, zoomRegistrantId: zoom.registrantId, zoomJoinUrl: zoom.joinUrl, zoomSyncStatus: "synced" };
+      registration = {
+        ...registration,
+        zoomRegistrantId: zoom.registrantId,
+        zoomJoinUrl: zoom.joinUrl,
+        zoomSyncStatus: "synced",
+      };
     } else {
       await updateRegistration(registration.id, { zoom_sync_status: zoom.skipped ? "skipped" : "failed" });
     }
@@ -43,13 +65,16 @@ export async function completeRegistrationSideEffects(input: {
     await updateRegistration(registration.id, { zoom_sync_status: "failed" });
   }
 
+  const reminders = reminderEligibility(session.scheduledStartAt, new Date(), contact.emailMarketingConsent);
+  const joinUrl = accessUrlFor(registration);
   try {
     const ac = await recordWebinarContact({
       email: contact.email,
       firstName: contact.firstName,
       phone: contact.phone || undefined,
-      subscribe: contact.emailMarketingConsent,
-      tags: ["webinar:registered"],
+      subscribe: true,
+      reenter: true,
+      tags: [],
       fields: {
         first_utm_source: contact.originalUtmSource || "",
         first_utm_medium: contact.originalUtmMedium || "",
@@ -67,20 +92,48 @@ export async function completeRegistrationSideEffects(input: {
         last_funnel: "webinar",
         webinar_session_id: session.id,
         webinar_session_date: session.scheduledStartAt,
+        webinar_session_datetime: formatAcDateTime(session.scheduledStartAt),
+        webinar_session_datetime_et: formatEasternDateTime(session.scheduledStartAt, session.timezone),
         webinar_occurrence_id: session.zoomOccurrenceId || "",
         webinar_registration_url: `${siteUrl()}/`,
         webinar_replay_url: `${siteUrl()}/replay`,
+        webinar_join_url: joinUrl,
+        webinar_calendar_url: googleCalendarUrl(session),
+        webinar_remind_24h_at: formatAcDateTime(reminders[0].sendAt.toISOString()),
+        webinar_remind_3h_at: formatAcDateTime(reminders[1].sendAt.toISOString()),
+        webinar_remind_1h_at: formatAcDateTime(reminders[2].sendAt.toISOString()),
+        webinar_remind_15m_at: formatAcDateTime(reminders[3].sendAt.toISOString()),
+        webinar_live_at: formatAcDateTime(session.scheduledStartAt),
       },
     });
     if (ac.ok) {
+      const client = await isClientContact(ac.contactId);
+      const tags = [AC_TAGS.webinarRegistered, ...reminders.filter((item) => item.eligible).map((item) => item.tag)];
+      if (!client && nurtureEligible(session.scheduledStartAt, new Date(), contact.emailMarketingConsent)) {
+        tags.push(AC_TAGS.webinarNurture);
+      }
+      await recordWebinarContact({
+        email: contact.email,
+        subscribe: false,
+        tags,
+      });
       await updateContact(contact.id, { ac_contact_id: ac.contactId });
-      await updateRegistration(registration.id, { ac_sync_status: "synced" });
+      await updateRegistration(registration.id, {
+        ac_sync_status: "synced",
+        confirmation_email_status: "queued",
+      });
+      await logAcHandoff(registration.id, "queued", "handed-to-activecampaign");
     } else {
-      await updateRegistration(registration.id, { ac_sync_status: ac.skipped ? "skipped" : "failed" });
+      await updateRegistration(registration.id, {
+        ac_sync_status: ac.skipped ? "skipped" : "failed",
+        confirmation_email_status: "queued",
+      });
+      await logAcHandoff(registration.id, "queued", ac.error || "activecampaign-skipped");
     }
   } catch (error) {
     console.error("ac_sync_failed", error instanceof Error ? error.message : "unknown");
-    await updateRegistration(registration.id, { ac_sync_status: "failed" });
+    await updateRegistration(registration.id, { ac_sync_status: "failed", confirmation_email_status: "failed" });
+    await logAcHandoff(registration.id, "failed", error instanceof Error ? error.message : "ac-sync-failed");
   }
 
   const crm = await syncRegistrationToCrm({ contact, registration, session });
@@ -90,25 +143,5 @@ export async function completeRegistrationSideEffects(input: {
   });
   if (crm.leadId) await updateContact(contact.id, { close_lead_id: crm.leadId });
 
-  const email = confirmationEmail(contact, session, accessUrlFor(registration));
-  const emailResult = await sendEmail({ to: contact.email, subject: email.subject, text: email.text });
-  await updateRegistration(registration.id, {
-    confirmation_email_status: emailResult.ok ? (emailResult.skipped ? "queued" : "sent") : "failed",
-  });
-  const db = getAdminDb();
-  await db
-    .from("scheduled_communications")
-    .update({
-      status: emailResult.ok ? (emailResult.skipped ? "queued" : "sent") : "failed",
-      sent_at: emailResult.ok && !emailResult.skipped ? new Date().toISOString() : null,
-      provider_message_id: emailResult.id || emailResult.provider,
-      failure_reason: emailResult.error || null,
-      attempt_count: 1,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("webinar_registration_id", registration.id)
-    .eq("channel", "email")
-    .eq("message_type", "confirmation");
-
-  return { registration, emailResult, crm };
+  return { registration, crm };
 }

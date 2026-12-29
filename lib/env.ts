@@ -26,7 +26,7 @@ export function allowLivePayments() {
 }
 
 export function allowLiveEmail() {
-  return process.env.ALLOW_LIVE_EMAIL === "true";
+  return false;
 }
 
 export function cronSecret() {

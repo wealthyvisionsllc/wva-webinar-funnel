@@ -1,0 +1,31 @@
+name: Webinar jobs
+
+# Disabled until Abel approves go-live.
+# To enable:
+# 1. Add GitHub Actions secret CRON_SECRET matching the Vercel Preview/Production value.
+# 2. Add GitHub Actions variable WEBINAR_JOBS_URL, for example
+#    https://wva-webinar-funnel.vercel.app/api/cron/jobs
+# 3. Set Vercel env WEBINAR_JOBS_ENABLED=true on the environment this URL points at.
+# 4. Uncomment the schedule block below.
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "*/5 * * * *"
+
+jobs:
+  ping:
+    if: ${{ vars.WEBINAR_JOBS_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call webinar job endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          WEBINAR_JOBS_URL: ${{ vars.WEBINAR_JOBS_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$WEBINAR_JOBS_URL" ]; then
+            echo "Jobs are not configured yet."
+            exit 0
+          fi
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "$WEBINAR_JOBS_URL"

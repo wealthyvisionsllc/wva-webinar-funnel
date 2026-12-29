@@ -18,8 +18,9 @@ These items must be confirmed before launch. The application is functional in de
 - Course screenshots and verified curriculum
 - Confirmation that published student story videos remain approved for this funnel
 - Attendee resource files, if those bonuses are genuine
-- Production enablement of `ALLOW_LIVE_PAYMENTS` and `ALLOW_LIVE_EMAIL`
+- Production enablement of `ALLOW_LIVE_PAYMENTS`
+- Abel approval before activating ActiveCampaign automations or enabling webinar jobs
 
-See `docs/LAUNCH.md` for the January 3, 2027 launch audit, credential list, and rollback plan.
+See `docs/LAUNCH.md` and `docs/AC_AUTOMATIONS.md` for the January 3, 2027 launch plan, ActiveCampaign map, and rollback steps.
 
 Do not send real customer communications or activate live payments without explicit approval.

@@ -4,110 +4,65 @@ Deadline: Sunday, January 3, 2027, 8:00 PM ET.
 Production site: https://wva-webinar-funnel.vercel.app
 This document does not authorize production deploys, env changes, or ActiveCampaign activation.
 
-## Technical audit
+## Sender model
 
-Working:
-- Landing page, registration modal, optional $49 offer, thank-you, live, and replay pages.
-- Sunday 8 PM ET session generation. Production currently shows January 3, 2027 at 8:00 PM EST.
-- Supabase is connected. Contacts, seats, reminder rows, and admin tables exist.
-- Add-to-calendar links exist.
+The app is the data source. ActiveCampaign is the only sender for confirmation, reminders, nurture, and post-webinar follow-up. The Supabase `scheduled_communications` table is an audit log only. `/api/cron/communications` does not send mail.
 
-Broken, with verified causes:
-- Confirmation email: production Vercel project `wva-webinar-funnel` has only Supabase/Postgres variables. `ALLOW_LIVE_EMAIL`, `ACTIVECAMPAIGN_*`, and any transactional sender are missing. The previous sender also never sent a message body; it only called ActiveCampaign `/contact/sync`.
-- CRM sync: `CLOSE_API_KEY` is not on the webinar Vercel project. The previous Close adapter also created a new lead on every registration and never searched by email.
-- Reminders: rows are queued in `scheduled_communications`, but no worker sent them. Hobby Vercel cron can run only once a day, which cannot deliver 3-hour, 1-hour, 15-minute, or live-now mail.
-- Zoom: no meeting ID, registrant API, or webhook on the webinar project. Live join URL is empty.
-- Whop: checkout and webhook secrets are missing. The previous webhook verifier did not match Whop's current signed-header format.
-- Runtime logs: Hobby retains about 1 hour, and the last 50 minutes had no production traffic during this audit.
+## What this branch does on registration
 
-Missing:
-- Dedicated ActiveCampaign list `WVA Webinar Funnel` (create permission was denied in this session).
-- Zoom Server-to-Server scopes for registrant write, plus webhook events.
-- `RESEND_API_KEY` or another transactional sender. ActiveCampaign is the marketing system, not a transactional API.
-- Frequent reminder scheduler: Vercel Pro cron or an external 5-minute ping.
-- Google Sheets write path from the app. The KPI workbook already has a Webinar Funnel tab with blank counts.
+1. Save the contact and seat in Supabase.
+2. Register the attendee with Zoom when credentials exist and store the personal join URL.
+3. Upsert the ActiveCampaign contact, subscribe them to `WVA Webinar Funnel` unless unsubscribed, write session fields, and apply eligibility tags.
+4. Upsert the Close lead by email.
+5. Hand confirmation and eligible reminders to ActiveCampaign by tag. The app does not send those emails.
 
-## Implementation in this branch
+## Required credentials
 
-- Close upsert searches by email, then updates or creates one lead. Funnel Type is `Webby`.
-- ActiveCampaign contact sync, webinar list subscribe when consented, tag `webinar:registered`, first/last touch fields, client-tag guard for 105/118/133.
-- Zoom registrant create and personal join URL when credentials exist.
-- Confirmation send through Resend when `ALLOW_LIVE_EMAIL=true`.
-- Reminder worker at `/api/cron/communications`.
-- Zoom webhook for join, leave, end, and recording completion. Attendance is classified after the meeting ends, using intervals so rejoins count.
-- Replay page can show a published Zoom share link and keeps the previous replay until a new one is published.
-- Application CTA points at the existing VSL apply page with webinar UTMs.
-- $49 checkout URL documented as `https://whop.com/checkout/plan_wU5NwPrT8v8MU`.
+Abel is copying VSL Close, ActiveCampaign, and Zoom values to Preview. Do not change Production env from this branch.
 
-## Required credentials and decisions
+Still needed:
+- `ACTIVECAMPAIGN_LIST_ID` for the new `WVA Webinar Funnel` list
+- `CRON_SECRET`, `APP_SECRET`, `ADMIN_PASSWORD`, `NEXT_PUBLIC_SITE_URL`
+- `ZOOM_MEETING_ID`, `ZOOM_WEBHOOK_SECRET_TOKEN`
+- `WEBINAR_OFFER_AT_MINUTES`
+- `WHOP_CHECKOUT_URL`, `WHOP_WEBHOOK_SECRET`, `COURSE_ACCESS_URL`
+- GitHub Actions secret `CRON_SECRET` and variable `WEBINAR_JOBS_URL` after go-live approval
+- `WEBINAR_JOBS_ENABLED=true` only after go-live approval
 
-Add these to Vercel project `wva-webinar-funnel` for Preview first. Do not copy secrets into chat.
+`RESEND_API_KEY` and `EMAIL_FROM` are not required.
 
-| Name | Why |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Confirmation links |
-| `APP_SECRET`, `ADMIN_PASSWORD`, `CRON_SECRET` | Cookies, admin, cron auth |
-| `CLOSE_API_KEY` | Same key as the VSL project |
-| `ACTIVECAMPAIGN_URL`, `ACTIVECAMPAIGN_API_KEY` | Same as VSL |
-| `ACTIVECAMPAIGN_LIST_ID` | New webinar list ID after Abel creates `WVA Webinar Funnel` |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Transactional confirmation and reminders |
-| `ALLOW_LIVE_EMAIL=true` | Only after Abel approves sending |
-| `ZOOM_ACCOUNT_ID`, `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET` | Same S2S app as VSL, plus registrant scopes |
-| `ZOOM_MEETING_ID` | Recurring Sunday meeting |
-| `ZOOM_WEBHOOK_SECRET_TOKEN` | Webinar project webhook |
-| `WEBINAR_OFFER_AT_MINUTES` | Minute the mentorship offer starts |
-| `WHOP_CHECKOUT_URL`, `WHOP_WEBHOOK_SECRET`, `COURSE_ACCESS_URL` | $49 offer |
-| `ALLOW_LIVE_PAYMENTS=true` | Only after Abel approves checkout |
+## GitHub Actions jobs
 
-Decisions:
-1. Create ActiveCampaign list `WVA Webinar Funnel` and share the numeric ID.
-2. Keep reminder sending in this app, not in ActiveCampaign.
-3. Upgrade Vercel to Pro, or authorize an external 5-minute scheduler for `/api/cron/communications`.
-4. Confirm Zoom meeting ID, registration required, and cloud recording.
-5. Approve email copy in `docs/EMAIL_COPY_DRAFTS.md`.
-6. Approve production deploy and live sending separately.
+`.github/workflows/webinar-jobs.yml` is manual-only and no-ops unless `WEBINAR_JOBS_URL` is set. The job endpoint also no-ops unless `WEBINAR_JOBS_ENABLED=true`.
 
-## Automation map
+After approval:
+1. Set Vercel `WEBINAR_JOBS_ENABLED=true` on the approved environment.
+2. Add GitHub secret `CRON_SECRET`.
+3. Add GitHub variable `WEBINAR_JOBS_URL` pointing at `/api/cron/jobs`.
+4. Uncomment the `schedule` block in the workflow.
 
-| Step | Owner | Status |
-| --- | --- | --- |
-| Save contact and seat | Supabase | Working |
-| Confirmation email | App + Resend | Built; needs sender key and approval |
-| 24h / 3h / 1h / 15m / live-now | App queue | Built; needs frequent scheduler |
-| Pre-webinar nurture | ActiveCampaign | Copy drafted; do not activate |
-| No-show | AC WEB-1 automation 37 | Draft, inactive |
-| Left before offer | AC WEB-2 automation 38 | Draft, inactive |
-| Offer, did not apply | AC WEB-3 automation 39 | Draft, inactive |
-| Replay follow-up | AC WEB-4 automation 40 | Draft, inactive |
-| Application / Calendly / sales / onboarding | Existing VSL funnel | Reuse `go.wealthyvisions.com` |
-| Close lead | Close, email identity | Built |
+The job generates sessions, classifies completed-session attendance, and stages completed Zoom recordings. It does not send email.
 
 ## Production deployment plan
 
-1. Review this PR. Do not merge until Abel approves.
-2. Apply `supabase/migrations/002_integrations.sql` on the webinar Supabase project.
-3. Add Preview env vars. Keep `ALLOW_LIVE_EMAIL` and `ALLOW_LIVE_PAYMENTS` false.
-4. Deploy Preview. Register only test aliases of `wealthwithabel@gmail.com` or `wealthyvisionsllc@gmail.com`.
-5. After approval, add Production env vars, merge, and enable live email.
-6. Point Zoom and Whop webhooks at the production webinar URLs only after approval.
-7. Start the 5-minute communications scheduler.
+1. Review PR #1. Do not merge until Abel approves.
+2. Apply `supabase/migrations/002_integrations.sql`.
+3. Keep Preview jobs disabled and automations inactive.
+4. Test only with plus-aliases of `wealthwithabel@gmail.com` or `wealthyvisionsllc@gmail.com`.
+5. After approval, merge, set Production env, activate approved automations, then enable the GitHub Actions schedule.
 
 ## Rollback plan
 
-1. Revert the Vercel production deployment to `dpl_6qAtMpaypczZjNtmFCpDgCzHoryi` if the new release fails.
-2. Set `ALLOW_LIVE_EMAIL=false` to stop sends without taking registration down.
-3. Pause the external communications scheduler.
-4. Leave ActiveCampaign automations inactive.
-5. Migration 002 is additive. Rollback of code does not require dropping the new columns.
+1. Revert production to `dpl_6qAtMpaypczZjNtmFCpDgCzHoryi` if needed.
+2. Leave ActiveCampaign automations inactive to stop sends.
+3. Set `WEBINAR_JOBS_ENABLED=false` and disable the workflow schedule.
+4. Migration 002 and the new AC fields/tags are additive.
 
 ## Sunday monitoring checklist
 
-- 12:00 PM ET: confirm session `masterclass-2027-01-03` is registration_open or live at the right time.
-- Confirm `/api/webinar/upcoming` shows Sunday, January 3, 2027 at 8:00 PM EST.
-- Spot-check a test registration: Supabase seat, Close lead, AC contact, Zoom registrant, confirmation email.
-- 7:00 PM ET: 1-hour reminder worker ran.
-- 7:45 PM ET: 15-minute reminder worker ran.
-- 8:00 PM ET: live-now mail and `/live` join button.
-- During session: Zoom join/leave webhooks arriving.
-- After session: attendance classified, replay staged but not published until Abel approves.
-- Watch Resend, Close, Zoom, and Supabase errors. Do not send recovery mail until automations are approved.
+- Confirm the January 3, 2027 8:00 PM EST session is open.
+- Spot-check a test registration: Supabase seat, Close lead, AC fields/tags, Zoom registrant.
+- Confirm ActiveCampaign, not the app, sent confirmation.
+- Confirm late test registration did not receive a past reminder tag.
+- 7:00 / 7:45 / 8:00 PM ET: AC reminder and live-now automations, if approved and active.
+- After the session: job classifies attendance and stages the recording. Do not publish the replay until Abel approves.

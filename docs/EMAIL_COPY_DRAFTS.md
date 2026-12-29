@@ -7,7 +7,7 @@ Audience: adults over 30, beginner and struggling experienced traders, Christian
 Voice: calm, direct, stewardship-minded. No income guarantees, no artificial scarcity, no implication that faith guarantees trading success.
 Method name: ICE Method.
 
-The webinar app owns confirmation and time-based reminders. ActiveCampaign owns behavioral follow-up after tags are written. Do not schedule the same reminder in both systems.
+ActiveCampaign owns confirmation, reminders, nurture, and post-webinar follow-up. The webinar app writes the contact fields and eligibility tags only. Do not add a second sender.
 
 ## 1. Registration confirmation (app, transactional)
 

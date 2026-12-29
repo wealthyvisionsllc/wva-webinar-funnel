@@ -108,7 +108,7 @@ export function ThankYouClient() {
                 onClick={async () => {
                   const response = await fetch("/api/email/resend", { method: "POST" });
                   const payload = await response.json();
-                  setResendMessage(response.ok ? "A confirmation email has been queued." : payload.error || "Unable to resend.");
+                  setResendMessage(response.ok ? "A confirmation email has been queued in ActiveCampaign." : payload.error || "Unable to resend.");
                 }}
               >
                 Resend confirmation

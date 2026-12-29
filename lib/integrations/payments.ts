@@ -18,7 +18,7 @@ export function checkoutAvailability() {
 export function resolveCheckoutUrl(orderId: string) {
   const availability = checkoutAvailability();
   if (!availability.enabled) return null;
-  const base = process.env.WHOP_CHECKOUT_URL;
+  const base = process.env.WHOP_CHECKOUT_URL || offer.checkoutUrl;
   if (!base) return null;
   const url = new URL(base);
   url.searchParams.set("d2c", "1");

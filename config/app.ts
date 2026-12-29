@@ -40,10 +40,11 @@ export const webinarDefaults = {
 } as const;
 
 export const offer = {
-  productId: "wva-foundational-course",
-  name: "Wealthy Visions Academy — Complete Foundational Trading Course",
-  priceMinor: 4900,
+  productId: "wva-ice-method-playbook",
+  name: "ICE Method Trading Playbook",
+  priceMinor: 2700,
   currency: "USD",
+  checkoutUrl: "https://whop.com/checkout/plan_JVQcto4rvr9Z5",
   communityUrl: "https://whop.com/wealthy-visions-academy/free-community1/",
   applyUrl: "https://go.wealthyvisions.com/apply",
 } as const;

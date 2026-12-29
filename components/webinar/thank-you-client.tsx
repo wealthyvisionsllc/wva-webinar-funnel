@@ -91,12 +91,12 @@ export function ThankYouClient() {
 
             {data.purchased ? (
               <article className="panel thank-course">
-                <p className="eyebrow">Foundational course</p>
-                <h2>Course access</h2>
-                <p>Your course purchase is confirmed.</p>
+                <p className="eyebrow">ICE Method Trading Playbook</p>
+                <h2>Playbook access</h2>
+                <p>Your playbook purchase is confirmed.</p>
                 {data.courseAccessUrl ? (
                   <a className="cta" href={data.courseAccessUrl}>
-                    Open Course Access
+                    Open Playbook Access
                   </a>
                 ) : (
                   <p>Access details will follow by email.</p>

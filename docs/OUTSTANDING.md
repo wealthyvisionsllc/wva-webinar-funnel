@@ -4,7 +4,7 @@ These items must be confirmed before launch. The application is functional in de
 
 - Official production domain: `webinar.wealthyvisions.com`
 - Legal review of privacy, terms, and risk pages
-- Verified $49 Whop checkout URL and product ID
+- Verified $27 ICE Method Trading Playbook Whop checkout URL and product ID
 - Whop webhook secret
 - Course access / fulfillment URL
 - Webinar platform and per-session access configuration

@@ -81,8 +81,8 @@ export function RegistrationForm() {
         {form.formState.errors.email ? <span className="error">{form.formState.errors.email.message}</span> : null}
       </label>
       <label className="field">
-        Phone number <span className="muted">(optional)</span>
-        <input type="tel" autoComplete="tel" {...form.register("phone")} />
+        Phone number
+        <input type="tel" autoComplete="tel" required {...form.register("phone")} />
         {form.formState.errors.phone ? <span className="error">{form.formState.errors.phone.message}</span> : null}
       </label>
       <button className="cta big" type="submit" disabled={form.formState.isSubmitting}>

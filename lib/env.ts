@@ -1,3 +1,5 @@
+import { offer } from "@/config/app";
+
 export function isProduction() {
   return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production";
 }
@@ -15,7 +17,7 @@ export function hasSupabase() {
 }
 
 export function allowLivePayments() {
-  return process.env.ALLOW_LIVE_PAYMENTS === "true" && Boolean(process.env.WHOP_CHECKOUT_URL);
+  return process.env.ALLOW_LIVE_PAYMENTS === "true" && Boolean(process.env.WHOP_CHECKOUT_URL || offer.checkoutUrl);
 }
 
 export function allowLiveEmail() {

@@ -5,8 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
-import { brand } from "@/config/app";
+import { brand, offer } from "@/config/app";
 import { landing, specialOffer } from "@/config/content";
+import { IceChart } from "@/components/landing/ice-chart";
 import { FunnelLoading } from "@/components/layout/funnel-header";
 import { Countdown } from "@/components/webinar/countdown";
 import type { PublicSession } from "@/types/funnel";
@@ -70,7 +71,7 @@ export function SpecialOfferClient() {
 
   if (!session) return <FunnelLoading label="Confirming your registration..." />;
 
-  const price = ((session.coursePriceMinor ?? 4900) / 100).toFixed(0);
+  const price = ((session.coursePriceMinor ?? offer.priceMinor) / 100).toFixed(0);
   const curriculum = session.curriculum?.length ? session.curriculum : specialOffer.curriculum;
   const buyLabel = busy ? "Preparing checkout..." : specialOffer.buy;
 
@@ -113,9 +114,13 @@ export function SpecialOfferClient() {
                   <video src={session.specialOfferVideoUrl} controls poster="" />
                 </div>
               ) : (
-                <figure className="oto-product">
-                  <Image src={brand.founderStory} alt="Abel Melendez" width={720} height={900} priority />
-                  <figcaption>Abel Melendez</figcaption>
+                <figure className="oto-product oto-product--chart panel">
+                  <div className="ice-chart-meta">
+                    <span>ICE Method</span>
+                    <span>Illustrative chart</span>
+                  </div>
+                  <IceChart stage={2} />
+                  <figcaption>{landing.ice.principle}</figcaption>
                 </figure>
               )}
             </div>
@@ -166,15 +171,15 @@ export function SpecialOfferClient() {
           <div className="wrap">
             <header className="oto-head">
               <p className="eyebrow">{specialOffer.benefitsTitle}</p>
-              <h2>Foundational course</h2>
+              <h2>{specialOffer.title}</h2>
             </header>
             <div className="oto-modules">
               <article className="oto-module panel">
-                <div className="oto-module-visual">
-                  <Image src="/images/pillars/market.jpg" alt="" width={640} height={480} />
+                <div className="oto-module-visual oto-module-visual--chart">
+                  <IceChart stage={2} />
                 </div>
                 <p className="eyebrow">{specialOffer.curriculumNote}</p>
-                <h3>Foundational course</h3>
+                <h3>{specialOffer.title}</h3>
                 <ol>
                   {curriculum.map((item, index) => (
                     <li key={item}>
@@ -209,10 +214,10 @@ export function SpecialOfferClient() {
 
         <section className="oto-block">
           <div className="wrap oto-order panel">
-            <p className="eyebrow">Foundational course</p>
+            <p className="eyebrow">{specialOffer.title}</p>
             <div className="oto-order-row">
               <div>
-                <strong>Foundational course</strong>
+                <strong>{specialOffer.title}</strong>
                 <p>{specialOffer.priceNote}</p>
               </div>
               <strong>${price}</strong>
@@ -224,7 +229,7 @@ export function SpecialOfferClient() {
             <ul className="oto-order-points">
               <li>
                 <Check size={16} aria-hidden />
-                One payment of $49.
+                One payment of $27.
               </li>
               <li>
                 <Check size={16} aria-hidden />
@@ -232,7 +237,7 @@ export function SpecialOfferClient() {
               </li>
               <li>
                 <Check size={16} aria-hidden />
-                This is the foundational course.
+                This is the ICE Method Trading Playbook.
               </li>
             </ul>
             {error ? <p className="error">{error}</p> : null}

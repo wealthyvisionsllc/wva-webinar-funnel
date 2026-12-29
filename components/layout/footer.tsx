@@ -15,7 +15,7 @@ export function Footer() {
           </div>
           <nav aria-label="Main">
             {landing.nav.map((item) => (
-              <a key={item.href} href={item.href}>
+              <a key={item.href} href={`/${item.href}`}>
                 {item.label}
               </a>
             ))}

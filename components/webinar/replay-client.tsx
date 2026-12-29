@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { offer } from "@/config/app";
 import { landing } from "@/config/content";
 import { Footer } from "@/components/layout/footer";
+import { FunnelHeader, FunnelLoading } from "@/components/layout/funnel-header";
 
 export function ReplayClient() {
   const [replay, setReplay] = useState<{ available: boolean; url?: string; title?: string } | null>(null);
   const [applyUrl, setApplyUrl] = useState(offer.applyUrl);
+
   useEffect(() => {
     fetch("/api/replay")
       .then((response) => response.json())
@@ -21,22 +23,48 @@ export function ReplayClient() {
       .catch(() => undefined);
   }, []);
 
+  if (!replay) return <FunnelLoading label="Checking replay availability..." />;
+
   return (
     <>
-      <main id="main" className="section funnel-page drop-anim">
-        <div className="wrap" style={{ maxWidth: 820 }}>
-          <p className="eyebrow">Replay</p>
-          <h1>{replay?.title || "The Trading Independence Masterclass"}</h1>
-          {!replay && <p>Checking replay availability...</p>}
-          {replay && !replay.available && <p>A replay is not available yet.</p>}
-          {replay?.available && replay.url && (
-            <video src={replay.url} controls style={{ width: "100%", borderRadius: 18 }} />
-          )}
+      <FunnelHeader
+        action={
           <a className="cta" href={applyUrl}>
             Apply for a Strategy Call
           </a>
-          <p>{landing.stories.disclaimer}</p>
-        </div>
+        }
+      />
+      <main id="main" className="funnel-shell replay-page drop-anim">
+        <section className="section">
+          <div className="wrap replay-layout">
+            <p className="eyebrow">Replay</p>
+            <h1>{replay.title || "The Trading Independence Masterclass"}</h1>
+            <div className="replay-frame panel">
+              {replay.available && replay.url ? (
+                <video src={replay.url} controls />
+              ) : (
+                <div className="replay-empty">
+                  <p className="eyebrow">Replay</p>
+                  <h2>A replay is not available yet.</h2>
+                  <p>Only when a session replay is made available.</p>
+                </div>
+              )}
+            </div>
+            <div className="replay-cta panel">
+              <div>
+                <p className="eyebrow">Next step</p>
+                <h2>Apply for a Strategy Call</h2>
+              </div>
+              <a className="cta big" href={applyUrl}>
+                Apply for a Strategy Call
+              </a>
+            </div>
+            <p className="replay-disclaimer">
+              {landing.stories.disclaimer}{" "}
+              <a href="/risk">Read the full risk disclosure</a>
+            </p>
+          </div>
+        </section>
       </main>
       <Footer />
     </>

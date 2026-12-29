@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CalendarDays, Mail, Users } from "lucide-react";
 import { offer } from "@/config/app";
 import { Footer } from "@/components/layout/footer";
+import { FunnelHeader, FunnelLoading } from "@/components/layout/funnel-header";
 import { Countdown } from "@/components/webinar/countdown";
 import type { PublicSession } from "@/types/funnel";
 
@@ -44,85 +46,115 @@ export function ThankYouClient() {
       });
   }, [router]);
 
-  if (!data) return <main className="section wrap">Loading your confirmation...</main>;
+  if (!data) return <FunnelLoading label="Loading your confirmation..." />;
 
   return (
     <>
-      <main id="main" className="section funnel-page drop-anim">
-        <div className="wrap" style={{ maxWidth: 820 }}>
-          {confirming && !data.purchased && (
-            <p className="panel card">Confirming payment. Your free seat is already saved.</p>
-          )}
-          <p className="eyebrow">Registration confirmed</p>
-          <h1>
-            {data.purchased ? "You're registered. Course access is ready." : "You're registered."}
-          </h1>
-          <p>{data.firstName ? `${data.firstName}, your seat is saved.` : "Your seat is saved."} Come Sunday ready to build a process.</p>
-          <div className="panel card">
-            <p>{data.session.displayDateTime}</p>
-            <Countdown session={data.session} compact />
+      <FunnelHeader
+        action={
+          <a className="cta" href="/live">
+            Open live page
+          </a>
+        }
+      />
+      <main id="main" className="funnel-shell thank-page drop-anim">
+        <section className="thank-hero">
+          <div className="wrap">
+            {confirming && !data.purchased ? (
+              <p className="offer-confirm">Confirming payment. Your free seat is already saved.</p>
+            ) : (
+              <p className="offer-confirm">Registration confirmed</p>
+            )}
+            <h1>{data.purchased ? "You're registered. Course access is ready." : "You're registered."}</h1>
+            <p className="offer-lede">
+              {data.firstName ? `${data.firstName}, your seat is saved.` : "Your seat is saved."} Come Sunday ready to build a process.
+            </p>
           </div>
-          {data.confirmationVideoUrl ? (
-            <video src={data.confirmationVideoUrl} controls style={{ width: "100%", borderRadius: 18, marginTop: 16 }} />
-          ) : null}
-          {data.purchased && (
-            <div className="panel card" style={{ marginTop: 16 }}>
-              <h2>Course access</h2>
-              <p>Your course purchase is confirmed.</p>
-              {data.courseAccessUrl ? (
-                <a className="cta" href={data.courseAccessUrl}>
-                  Open Course Access
+        </section>
+
+        <section className="section">
+          <div className="wrap">
+            <article className="event-panel">
+              <div>
+                <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
+                <h2>The Trading Independence Masterclass</h2>
+                <p>{data.session.displayDateTime}</p>
+              </div>
+              <Countdown session={data.session} />
+            </article>
+
+            {data.confirmationVideoUrl ? (
+              <div className="offer-video panel">
+                <video src={data.confirmationVideoUrl} controls />
+              </div>
+            ) : null}
+
+            {data.purchased ? (
+              <article className="panel thank-course">
+                <p className="eyebrow">Foundational course</p>
+                <h2>Course access</h2>
+                <p>Your course purchase is confirmed.</p>
+                {data.courseAccessUrl ? (
+                  <a className="cta" href={data.courseAccessUrl}>
+                    Open Course Access
+                  </a>
+                ) : (
+                  <p>Access details will follow by email.</p>
+                )}
+              </article>
+            ) : null}
+
+            <div className="thank-steps">
+              <article className="thank-step panel">
+                <span className="thank-icon" aria-hidden>
+                  <CalendarDays size={20} />
+                </span>
+                <h3>Add to calendar</h3>
+                <div className="thank-links">
+                  <a href={data.googleCalendarUrl} target="_blank" rel="noreferrer">
+                    Google Calendar
+                  </a>
+                  <a href="/api/calendar">Apple Calendar</a>
+                  <a href={data.outlookCalendarUrl} target="_blank" rel="noreferrer">
+                    Outlook Calendar
+                  </a>
+                </div>
+              </article>
+              <article className="thank-step panel">
+                <span className="thank-icon" aria-hidden>
+                  <Mail size={20} />
+                </span>
+                <h3>Check your email</h3>
+                <p>
+                  {data.confirmationEmailStatus === "sent" || data.confirmationEmailStatus === "queued"
+                    ? "Your confirmation is on the way."
+                    : "Need another copy?"}
+                </p>
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={async () => {
+                    const response = await fetch("/api/email/resend", { method: "POST" });
+                    const payload = await response.json();
+                    setResendMessage(response.ok ? "A confirmation email has been queued in ActiveCampaign." : payload.error || "Unable to resend.");
+                  }}
+                >
+                  Resend confirmation
+                </button>
+                {resendMessage ? <p className="muted">{resendMessage}</p> : null}
+              </article>
+              <article className="thank-step panel">
+                <span className="thank-icon" aria-hidden>
+                  <Users size={20} />
+                </span>
+                <h3>Join the community</h3>
+                <a className="cta" href={data.communityUrl || offer.communityUrl} target="_blank" rel="noreferrer">
+                  Join the Free Community
                 </a>
-              ) : (
-                <p>Access details will follow by email.</p>
-              )}
+              </article>
             </div>
-          )}
-          <div className="cards-3" style={{ marginTop: 24 }}>
-            <article className="panel card">
-              <h3>Add to calendar</h3>
-              <p>
-                <a href={data.googleCalendarUrl} target="_blank" rel="noreferrer">
-                  Google Calendar
-                </a>
-              </p>
-              <p>
-                <a href="/api/calendar">Apple Calendar</a>
-              </p>
-              <p>
-                <a href={data.outlookCalendarUrl} target="_blank" rel="noreferrer">
-                  Outlook Calendar
-                </a>
-              </p>
-            </article>
-            <article className="panel card">
-              <h3>Check your email</h3>
-              <p>
-                {data.confirmationEmailStatus === "sent" || data.confirmationEmailStatus === "queued"
-                  ? "Your confirmation is on the way."
-                  : "Need another copy?"}
-              </p>
-              <button
-                type="button"
-                className="ghost"
-                onClick={async () => {
-                  const response = await fetch("/api/email/resend", { method: "POST" });
-                  const payload = await response.json();
-                  setResendMessage(response.ok ? "A confirmation email has been queued in ActiveCampaign." : payload.error || "Unable to resend.");
-                }}
-              >
-                Resend confirmation
-              </button>
-              {resendMessage && <p className="muted">{resendMessage}</p>}
-            </article>
-            <article className="panel card">
-              <h3>Join the community</h3>
-              <a className="cta" href={data.communityUrl || offer.communityUrl} target="_blank" rel="noreferrer">
-                Join the Free Community
-              </a>
-            </article>
           </div>
-        </div>
+        </section>
       </main>
       <Footer />
     </>

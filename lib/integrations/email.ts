@@ -1,44 +1,46 @@
-import { allowLiveEmail, siteUrl } from "@/lib/env";
-import { formatEasternDate, formatEasternTime } from "@/lib/webinar/timezone";
-import type { Contact, WebinarSession } from "@/types/funnel";
+import { allowLiveEmail } from "@/lib/env";
+import { confirmationEmail, courseBuyerEmail, reminderEmail, type EmailTemplate } from "@/lib/email/templates";
 
-export function confirmationEmail(contact: Contact, session: WebinarSession, accessUrl: string) {
-  return {
-    subject: "You're Registered! See You Sunday.",
-    text: `Hey ${contact.firstName},
+export { confirmationEmail, courseBuyerEmail, reminderEmail };
+export type { EmailTemplate };
 
-You're registered for the live masterclass. Come ready to work on structure and consistency.
+export type SendResult = {
+  ok: boolean;
+  provider: string;
+  skipped?: boolean;
+  id?: string;
+  error?: string;
+};
 
-Date: ${formatEasternDate(session.scheduledStartAt, session.timezone)}
-Time: ${formatEasternTime(session.scheduledStartAt, session.timezone)}
-Access: ${accessUrl}
-
-See you Sunday,
-Abel Melendez
-
-Manage email preferences: ${siteUrl()}/privacy`,
-  };
+function fromAddress() {
+  return process.env.EMAIL_FROM || "Abel | Wealthy Visions <abel@wealthyvisions.com>";
 }
 
-export async function sendEmail(input: { to: string; subject: string; text: string }) {
+export async function sendEmail(input: { to: string; subject: string; text: string }): Promise<SendResult> {
   if (!allowLiveEmail()) {
     console.info("[dev-email]", { to: input.to, subject: input.subject });
     return { ok: true, provider: "development-log", skipped: true };
   }
 
-  const base = process.env.ACTIVECAMPAIGN_URL;
-  const key = process.env.ACTIVECAMPAIGN_API_KEY;
-  if (!base || !key) {
-    return { ok: false, provider: "none", error: "Email provider is not configured" };
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey) {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: fromAddress(),
+        to: [input.to],
+        subject: input.subject,
+        text: input.text,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) {
+      return { ok: false, provider: "resend", error: `Resend returned ${response.status}` };
+    }
+    const body = (await response.json()) as { id?: string };
+    return { ok: true, provider: "resend", id: body.id };
   }
 
-  const api = `${new URL(base).origin}/api/3`;
-  const headers = { "Api-Token": key, "Content-Type": "application/json" };
-  const sync = await fetch(`${api}/contact/sync`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ contact: { email: input.to } }),
-  });
-  if (!sync.ok) return { ok: false, provider: "activecampaign", error: `Contact sync failed (${sync.status})` };
-  return { ok: true, provider: "activecampaign" };
+  return { ok: false, provider: "none", error: "No transactional email provider is configured" };
 }

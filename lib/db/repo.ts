@@ -514,4 +514,156 @@ export async function rescheduleSessionCommunications(session: WebinarSession) {
   }
 }
 
+export async function listDueCommunications(limit = 50) {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("scheduled_communications")
+    .select("*")
+    .in("status", ["pending", "queued"])
+    .lte("scheduled_at", nowIso())
+    .order("scheduled_at", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function updateCommunication(id: string, patch: Record<string, unknown>) {
+  const db = getAdminDb();
+  const { error } = await db
+    .from("scheduled_communications")
+    .update({ ...patch, updated_at: nowIso() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function getContactById(id: string) {
+  const db = getAdminDb();
+  const { data, error } = await db.from("contacts").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? mapContact(data) : null;
+}
+
+export async function getContactByEmail(email: string) {
+  const db = getAdminDb();
+  const { data, error } = await db.from("contacts").select("*").eq("normalized_email", email.trim().toLowerCase()).maybeSingle();
+  if (error) throw error;
+  return data ? mapContact(data) : null;
+}
+
+export async function getRegistrationById(id: string) {
+  const db = getAdminDb();
+  const { data, error } = await db.from("webinar_registrations").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? mapRegistration(data) : null;
+}
+
+export async function findRegistrationForZoom(input: { email?: string | null; registrantId?: string | null; sessionId?: string | null }) {
+  const db = getAdminDb();
+  if (input.registrantId) {
+    const { data } = await db
+      .from("webinar_registrations")
+      .select("*")
+      .eq("zoom_registrant_id", input.registrantId)
+      .maybeSingle();
+    if (data) return mapRegistration(data);
+  }
+  if (input.email) {
+    const contact = await getContactByEmail(input.email);
+    if (!contact) return null;
+    let query = db.from("webinar_registrations").select("*").eq("contact_id", contact.id);
+    if (input.sessionId) query = query.eq("webinar_session_id", input.sessionId);
+    const { data } = await query.order("registered_at", { ascending: false }).limit(1).maybeSingle();
+    return data ? mapRegistration(data) : null;
+  }
+  return null;
+}
+
+export async function recordAttendanceInterval(input: {
+  registrationId: string;
+  sessionId: string;
+  joinAt: string;
+  leaveAt?: string | null;
+  sourceEventId: string;
+}) {
+  const db = getAdminDb();
+  const { error } = await db.from("attendance_intervals").upsert(
+    {
+      webinar_registration_id: input.registrationId,
+      webinar_session_id: input.sessionId,
+      join_at: input.joinAt,
+      leave_at: input.leaveAt || null,
+      source_event_id: input.sourceEventId,
+    },
+    { onConflict: "webinar_registration_id,source_event_id" },
+  );
+  if (error && error.code !== "23505") throw error;
+}
+
+export async function closeOpenAttendanceInterval(registrationId: string, leaveAt: string) {
+  const db = getAdminDb();
+  const { data } = await db
+    .from("attendance_intervals")
+    .select("*")
+    .eq("webinar_registration_id", registrationId)
+    .is("leave_at", null)
+    .order("join_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return;
+  await db.from("attendance_intervals").update({ leave_at: leaveAt }).eq("id", data.id);
+}
+
+export async function listAttendanceIntervals(registrationId: string) {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("attendance_intervals")
+    .select("*")
+    .eq("webinar_registration_id", registrationId)
+    .order("join_at", { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function listRegistrationsForSession(sessionId: string) {
+  const db = getAdminDb();
+  const { data, error } = await db.from("webinar_registrations").select("*").eq("webinar_session_id", sessionId);
+  if (error) throw error;
+  return (data || []).map((row) => mapRegistration(row));
+}
+
+export async function findSessionByZoom(input: { meetingId?: string | null; occurrenceId?: string | null; startIso?: string | null }) {
+  const db = getAdminDb();
+  if (input.occurrenceId) {
+    const { data } = await db.from("webinar_sessions").select("*").eq("zoom_occurrence_id", input.occurrenceId).maybeSingle();
+    if (data) return mapSession(data);
+  }
+  if (input.startIso) {
+    const start = new Date(input.startIso).getTime();
+    const { data } = await db.from("webinar_sessions").select("*");
+    const match = (data || [])
+      .map((row) => mapSession(row))
+      .find((session) => Math.abs(new Date(session.scheduledStartAt).getTime() - start) < 60_000);
+    if (match) return match;
+  }
+  if (input.meetingId) {
+    const { data } = await db
+      .from("webinar_sessions")
+      .select("*")
+      .eq("zoom_meeting_id", input.meetingId)
+      .order("scheduled_start_at", { ascending: true });
+    const sessions = (data || []).map((row) => mapSession(row));
+    return sessions.find((session) => session.status !== "completed" && session.status !== "canceled") || sessions[0] || null;
+  }
+  return null;
+}
+
+export async function updateContact(id: string, patch: Record<string, unknown>) {
+  const db = getAdminDb();
+  const { error } = await db
+    .from("contacts")
+    .update({ ...patch, updated_at: nowIso() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
 export type { Order, ProductEntitlement };

@@ -6,7 +6,7 @@ import { landing } from "@/config/content";
 import { Footer } from "@/components/layout/footer";
 
 export function ReplayClient() {
-  const [replay, setReplay] = useState<{ available: boolean; url?: string; title?: string } | null>(null);
+  const [replay, setReplay] = useState<{ available: boolean; url?: string; title?: string; passcode?: string | null } | null>(null);
   const [applyUrl, setApplyUrl] = useState(offer.applyUrl);
   useEffect(() => {
     fetch("/api/replay")
@@ -30,7 +30,18 @@ export function ReplayClient() {
           {!replay && <p>Checking replay availability...</p>}
           {replay && !replay.available && <p>A replay is not available yet.</p>}
           {replay?.available && replay.url && (
-            <video src={replay.url} controls style={{ width: "100%", borderRadius: 18 }} />
+            <>
+              {/\.(mp4|webm)(\?|$)/i.test(replay.url) ? (
+                <video src={replay.url} controls style={{ width: "100%", borderRadius: 18 }} />
+              ) : (
+                <p>
+                  <a className="cta" href={replay.url} target="_blank" rel="noreferrer">
+                    Watch the replay
+                  </a>
+                </p>
+              )}
+              {replay.passcode ? <p>Recording passcode: {replay.passcode}</p> : null}
+            </>
           )}
           <a className="cta" href={applyUrl}>
             Apply for a Strategy Call

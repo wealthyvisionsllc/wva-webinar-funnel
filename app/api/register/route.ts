@@ -6,12 +6,9 @@ import {
   recordEvent,
   registerForSession,
   scheduleReminders,
-  updateRegistration,
   upsertContact,
 } from "@/lib/db/repo";
-import { confirmationEmail, sendEmail } from "@/lib/integrations/email";
-import { syncRegistrationToCrm } from "@/lib/integrations/crm";
-import { siteUrl } from "@/lib/env";
+import { completeRegistrationSideEffects } from "@/lib/registration/complete";
 import { normalizePhone, registrationSchema } from "@/lib/validation";
 import { isRegistrationOpen } from "@/lib/webinar/schedule";
 
@@ -73,13 +70,7 @@ export async function POST(request: Request) {
       contact.smsMarketingConsent,
     );
 
-    const email = confirmationEmail(contact, session, `${siteUrl()}/live`);
-    const emailResult = await sendEmail({ to: contact.email, subject: email.subject, text: email.text });
-    await updateRegistration(registration.id, {
-      confirmation_email_status: emailResult.ok ? (emailResult.skipped ? "queued" : "sent") : "failed",
-    });
-
-    await syncRegistrationToCrm({ contact, registration, session });
+    await completeRegistrationSideEffects({ contact, registration, session, duplicate });
     await recordEvent({
       eventName: "webinar_registration_completed",
       eventId: `reg_${registration.id}`,

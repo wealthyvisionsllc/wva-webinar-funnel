@@ -45,7 +45,9 @@ export const offer = {
   priceMinor: 4900,
   currency: "USD",
   communityUrl: "https://whop.com/wealthy-visions-academy/free-community1/",
-  applyUrl: "https://go.wealthyvisions.com/apply",
+  applyUrl: "https://go.wealthyvisions.com/apply?utm_source=webinar&utm_medium=web&utm_campaign=sunday-masterclass",
+  checkoutPlanId: "plan_wU5NwPrT8v8MU",
+  checkoutUrl: "https://whop.com/checkout/plan_wU5NwPrT8v8MU",
 } as const;
 
 export const consent = {

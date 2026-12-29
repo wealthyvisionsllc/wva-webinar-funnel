@@ -7,6 +7,13 @@ export async function POST() {
   const record = await getRegistrationByToken(token);
   if (!record) return Response.json({ error: "Registration required." }, { status: 401 });
   await updateRegistration(record.registration.id, { special_offer_status: "declined" });
+  const { recordWebinarContact } = await import("@/lib/integrations/activecampaign");
+  await recordWebinarContact({
+    email: record.contact.email,
+    subscribe: false,
+    tags: [],
+    fields: { last_funnel: "webinar" },
+  }).catch(() => undefined);
   await recordEvent({
     eventName: "special_offer_declined",
     eventId: `decline_${record.registration.id}`,

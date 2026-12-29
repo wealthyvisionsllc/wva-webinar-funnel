@@ -13,9 +13,11 @@ export async function GET() {
     return Response.json({ session: upcoming, joinUrl: null, registered: false });
   }
   const session = toPublicSession(record.session);
-  const joinUrl =
-    session.isLive && typeof record.session.secureAccessConfiguration?.attendeeJoinUrl === "string"
+  const personal = record.registration.zoomJoinUrl;
+  const fallback =
+    typeof record.session.secureAccessConfiguration?.attendeeJoinUrl === "string"
       ? String(record.session.secureAccessConfiguration.attendeeJoinUrl)
-      : null;
+      : process.env.WEBINAR_JOIN_URL || null;
+  const joinUrl = session.isLive ? personal || fallback : null;
   return Response.json({ session, joinUrl, registered: true });
 }

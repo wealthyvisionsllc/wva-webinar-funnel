@@ -14,7 +14,11 @@ export default async function IntegrationsPage() {
     ["Whop webhook", Boolean(process.env.WHOP_WEBHOOK_SECRET)],
     ["Close CRM", Boolean(process.env.CLOSE_API_KEY)],
     ["ActiveCampaign", Boolean(process.env.ACTIVECAMPAIGN_API_KEY)],
-    ["Webinar provider", Boolean(process.env.WEBINAR_PROVIDER)],
+    ["Transactional email (Resend)", Boolean(process.env.RESEND_API_KEY)],
+    ["Live email enabled", process.env.ALLOW_LIVE_EMAIL === "true"],
+    ["Zoom OAuth", Boolean(process.env.ZOOM_ACCOUNT_ID && process.env.ZOOM_CLIENT_ID && process.env.ZOOM_CLIENT_SECRET)],
+    ["Zoom meeting", Boolean(process.env.ZOOM_MEETING_ID)],
+    ["Webinar provider", Boolean(process.env.WEBINAR_PROVIDER || process.env.ZOOM_MEETING_ID)],
     ["Meta Pixel", Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID)],
     ["GA4", Boolean(process.env.NEXT_PUBLIC_GA_ID)],
   ] as const;

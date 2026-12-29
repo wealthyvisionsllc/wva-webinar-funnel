@@ -72,6 +72,7 @@ export function SpecialOfferClient() {
 
   const price = ((session.coursePriceMinor ?? 4900) / 100).toFixed(0);
   const curriculum = session.curriculum?.length ? session.curriculum : specialOffer.curriculum;
+  const buyLabel = busy ? "Preparing checkout..." : specialOffer.buy;
 
   return (
     <>
@@ -83,42 +84,53 @@ export function SpecialOfferClient() {
       </header>
       <main id="main" className="oto-page drop-anim">
         <section className="oto-hero">
-          <div className="wrap oto-narrow">
+          <div className="wrap">
             <div className="oto-wait">
               <p>
-                <strong>{specialOffer.confirmed}</strong> {specialOffer.before}
+                <strong>{specialOffer.confirmed}</strong>
+                <span>{specialOffer.before}</span>
               </p>
               <span>{specialOffer.body[0]}</span>
             </div>
-            <h1>{specialOffer.title}</h1>
-            {session.specialOfferVideoUrl ? (
-              <div className="offer-video panel">
-                <video src={session.specialOfferVideoUrl} controls poster="" />
+            <div className="oto-hero-grid">
+              <div className="oto-hero-copy">
+                <h1>{specialOffer.title}</h1>
+                <p>{specialOffer.body[0]}</p>
+                <div className="oto-hero-timer">
+                  <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
+                  <Countdown session={session.session || null} compact />
+                </div>
+                <button className="cta big" type="button" onClick={buy} disabled={busy}>
+                  {buyLabel}
+                </button>
+                <p className="oto-price-note">{specialOffer.priceNote}</p>
+                <button type="button" className="oto-decline" onClick={decline}>
+                  {specialOffer.decline}
+                </button>
               </div>
-            ) : (
-              <figure className="oto-product">
-                <Image src={brand.founderStory} alt="Abel Melendez" width={720} height={900} priority />
-                <figcaption>Abel Melendez</figcaption>
-              </figure>
-            )}
-            <button className="cta big" type="button" onClick={buy} disabled={busy}>
-              {busy ? "Preparing checkout..." : specialOffer.buy}
-            </button>
-            <p className="oto-price-note">{specialOffer.priceNote}</p>
+              {session.specialOfferVideoUrl ? (
+                <div className="offer-video panel">
+                  <video src={session.specialOfferVideoUrl} controls poster="" />
+                </div>
+              ) : (
+                <figure className="oto-product">
+                  <Image src={brand.founderStory} alt="Abel Melendez" width={720} height={900} priority />
+                  <figcaption>Abel Melendez</figcaption>
+                </figure>
+              )}
+            </div>
           </div>
         </section>
 
-        <section className="section oto-compare-band">
+        <section className="oto-block oto-compare-band">
           <div className="wrap">
-            <header className="section-head section-head--center">
+            <header className="oto-head">
               <p className="eyebrow">{specialOffer.before}</p>
               <h2>{landing.fit.title}</h2>
             </header>
             <div className="oto-compare">
               <article className="oto-compare-card oto-compare-card--no">
-                <div className="oto-compare-head">
-                  <h3>This is not for you if:</h3>
-                </div>
+                <h3>This is not for you if:</h3>
                 <ul>
                   {landing.fit.no.map((item) => (
                     <li key={item}>
@@ -134,9 +146,7 @@ export function SpecialOfferClient() {
                 VS
               </span>
               <article className="oto-compare-card oto-compare-card--yes">
-                <div className="oto-compare-head">
-                  <h3>This is for you if:</h3>
-                </div>
+                <h3>This is for you if:</h3>
                 <ul>
                   {landing.fit.yes.map((item) => (
                     <li key={item}>
@@ -149,28 +159,14 @@ export function SpecialOfferClient() {
                 </ul>
               </article>
             </div>
-            <p className="oto-compare-note">Your free registration is already saved.</p>
           </div>
         </section>
 
-        <section className="section">
-          <div className="wrap oto-narrow center">
-            <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
-            <Countdown session={session.session || null} />
-            <div className="section-cta section-cta--center">
-              <button className="cta big" type="button" onClick={buy} disabled={busy}>
-                {busy ? "Preparing checkout..." : specialOffer.buy}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="section oto-get">
+        <section className="oto-block">
           <div className="wrap">
-            <header className="section-head section-head--center">
+            <header className="oto-head">
               <p className="eyebrow">{specialOffer.benefitsTitle}</p>
               <h2>Foundational course</h2>
-              <p>{specialOffer.body[0]}</p>
             </header>
             <div className="oto-modules">
               <article className="oto-module panel">
@@ -211,7 +207,7 @@ export function SpecialOfferClient() {
           </div>
         </section>
 
-        <section className="section">
+        <section className="oto-block">
           <div className="wrap oto-order panel">
             <p className="eyebrow">Foundational course</p>
             <div className="oto-order-row">
@@ -241,7 +237,7 @@ export function SpecialOfferClient() {
             </ul>
             {error ? <p className="error">{error}</p> : null}
             <button className="cta big" type="button" onClick={buy} disabled={busy}>
-              {busy ? "Preparing checkout..." : specialOffer.buy}
+              {buyLabel}
             </button>
             <button type="button" className="oto-decline" onClick={decline}>
               {specialOffer.decline}
@@ -249,9 +245,9 @@ export function SpecialOfferClient() {
           </div>
         </section>
 
-        <section className="section offer-faq">
+        <section className="oto-block oto-faq">
           <div className="wrap faq-wrap">
-            <header className="section-head section-head--center">
+            <header className="oto-head">
               <h2>Questions</h2>
             </header>
             <div className="faq">
@@ -270,7 +266,7 @@ export function SpecialOfferClient() {
       </main>
       <div className="offer-sticky">
         <button className="cta" type="button" onClick={buy} disabled={busy}>
-          {busy ? "Preparing checkout..." : specialOffer.buy}
+          {buyLabel}
         </button>
       </div>
     </>

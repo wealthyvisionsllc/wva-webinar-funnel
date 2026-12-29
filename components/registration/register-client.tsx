@@ -24,28 +24,32 @@ export function RegisterClient() {
             <span>{landing.founder.subtitle}</span>
           </div>
         </div>
-        <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
-        <h1>
-          <span>{landing.hero.title}</span>
-          <span className="accent">{landing.hero.accent}</span>
-        </h1>
+        <div className="register-hero">
+          <div className="register-copy">
+            <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
+            <h1>
+              <span>{landing.hero.title}</span>
+              <span className="accent">{landing.hero.accent}</span>
+            </h1>
+          </div>
+          <figure className="register-visual">
+            <Image
+              src={brand.founderPortrait}
+              alt="Abel Melendez"
+              width={720}
+              height={900}
+              priority
+            />
+            <div className="register-timer">
+              <Countdown session={session} compact />
+            </div>
+          </figure>
+        </div>
         <p className="register-body">{landing.hero.body}</p>
         <p className="register-live">
           <span className="live-dot" aria-hidden />
           Live online · {session ? session.displayDateTime : "Sunday at 8:00 PM EST"}
         </p>
-        <figure className="register-visual">
-          <Image
-            src={brand.founderPortrait}
-            alt="Abel Melendez"
-            width={720}
-            height={900}
-            priority
-          />
-          <div className="register-timer">
-            <Countdown session={session} compact />
-          </div>
-        </figure>
         <p className="register-risk">
           {landing.footerRisk} <Link href="/risk">Risk Disclosure</Link>
         </p>

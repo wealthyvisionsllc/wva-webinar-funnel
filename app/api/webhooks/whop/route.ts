@@ -1,50 +1,90 @@
 import { getAdminDb } from "@/lib/db/client";
 import { markOrderPaid, recordEvent } from "@/lib/db/repo";
-import { verifyWhopSignature } from "@/lib/integrations/payments";
+import { paymentBelongsToOffer, verifyWhopWebhook } from "@/lib/integrations/payments";
+
+type PaymentData = {
+  id?: string;
+  variant_id?: string | null;
+  plan_id?: string | null;
+  customer_email?: string | null;
+  metadata?: {
+    orderId?: string;
+    contactId?: string;
+    order_id?: string;
+    contact_id?: string;
+  } | null;
+  user?: { email?: string | null } | null;
+  line_items?: Array<{ variant_id?: string | null }> | null;
+};
+
+function metadataValue(metadata: PaymentData["metadata"], keys: string[]) {
+  if (!metadata) return undefined;
+  for (const key of keys) {
+    const value = metadata[key as keyof typeof metadata];
+    if (typeof value === "string" && value) return value;
+  }
+  return undefined;
+}
 
 export async function POST(request: Request) {
   const raw = await request.text();
-  const signature = request.headers.get("x-whop-signature") || request.headers.get("whop-signature");
-  if (!verifyWhopSignature(raw, signature)) {
+  if (!verifyWhopWebhook(raw, request.headers)) {
     return Response.json({ error: "Invalid signature." }, { status: 401 });
   }
 
   const payload = JSON.parse(raw) as {
     id?: string;
     type?: string;
-    data?: { id?: string; metadata?: { orderId?: string; contactId?: string } };
+    data?: PaymentData;
   };
-  const eventId = payload.id || payload.data?.id;
+  const eventId = request.headers.get("webhook-id") || payload.id || payload.data?.id;
   if (!eventId) return Response.json({ error: "Missing event id." }, { status: 400 });
 
   const db = getAdminDb();
-  const { error } = await db.from("integration_events").insert({
-    provider: "whop",
-    provider_event_id: eventId,
-    event_type: payload.type || "unknown",
-    processing_status: "received",
-  });
-  if (error?.code === "23505") {
+  const { data: existing } = await db
+    .from("integration_events")
+    .select("processing_status")
+    .eq("provider", "whop")
+    .eq("provider_event_id", eventId)
+    .maybeSingle();
+  if (existing?.processing_status === "processed") {
     return Response.json({ ok: true, duplicate: true });
+  }
+  if (!existing) {
+    const { error } = await db.from("integration_events").insert({
+      provider: "whop",
+      provider_event_id: eventId,
+      event_type: payload.type || "unknown",
+      processing_status: "received",
+    });
+    if (error?.code === "23505") {
+      return Response.json({ ok: true, duplicate: true });
+    }
   }
 
   try {
-    if (payload.type?.includes("payment") || payload.type?.includes("membership")) {
-      const providerOrderId = payload.data?.id || eventId;
-      await markOrderPaid({
+    const paidEvent = payload.type === "payment.succeeded" || payload.type === "membership.activated";
+    if (paidEvent && payload.data && paymentBelongsToOffer(payload.data)) {
+      const providerOrderId = payload.data.id || eventId;
+      const contactId = metadataValue(payload.data.metadata, ["contactId", "contact_id"]);
+      const orderId = metadataValue(payload.data.metadata, ["orderId", "order_id"]);
+      const email = payload.data.customer_email || payload.data.user?.email || undefined;
+      const order = await markOrderPaid({
         provider: "whop",
         providerOrderId,
-        contactId: payload.data?.metadata?.contactId,
+        orderId,
+        contactId,
+        email,
       });
       await recordEvent({
         eventName: "course_purchase_completed",
         eventId: `purchase_${providerOrderId}`,
-        contactId: payload.data?.metadata?.contactId,
+        contactId: order.contactId,
       });
     }
     await db
       .from("integration_events")
-      .update({ processing_status: "processed", processed_at: new Date().toISOString() })
+      .update({ processing_status: "processed", processed_at: new Date().toISOString(), failure_reason: null })
       .eq("provider", "whop")
       .eq("provider_event_id", eventId);
     return Response.json({ ok: true });

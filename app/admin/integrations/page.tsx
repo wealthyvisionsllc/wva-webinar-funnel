@@ -10,8 +10,11 @@ export default async function IntegrationsPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin/login");
   const rows = [
     ["Supabase", Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)],
+    ["Live payments", process.env.ALLOW_LIVE_PAYMENTS === "true"],
     ["Whop checkout", Boolean(process.env.WHOP_CHECKOUT_URL)],
+    ["Whop API", Boolean(process.env.WHOP_API_KEY)],
     ["Whop webhook", Boolean(process.env.WHOP_WEBHOOK_SECRET)],
+    ["Playbook access URL", Boolean(process.env.COURSE_ACCESS_URL)],
     ["Close CRM", Boolean(process.env.CLOSE_API_KEY)],
     ["ActiveCampaign", Boolean(process.env.ACTIVECAMPAIGN_API_KEY)],
     ["Webinar provider", Boolean(process.env.WEBINAR_PROVIDER)],

@@ -25,25 +25,45 @@ export function ThankYouClient() {
   const router = useRouter();
   const [data, setData] = useState<Payload | null>(null);
   const [resendMessage, setResendMessage] = useState("");
-  const confirming = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("purchase") === "confirming";
+  const confirming =
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("purchase") === "confirming";
 
   useEffect(() => {
-    fetch("/api/session")
-      .then(async (response) => {
-        if (!response.ok) {
-          router.push("/");
-          return;
-        }
-        setData(await response.json());
+    const waiting = new URLSearchParams(window.location.search).get("purchase") === "confirming";
+    let cancelled = false;
+    let attempts = 0;
+
+    async function loadSession() {
+      const response = await fetch("/api/session");
+      if (!response.ok) {
+        router.push("/");
+        return;
+      }
+      const payload = (await response.json()) as Payload;
+      if (cancelled) return;
+      setData(payload);
+      if (attempts === 0) {
         void fetch("/api/analytics", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ eventName: "thank_you_page_viewed" }),
         });
-      })
-      .catch(() => {
-        router.push("/");
-      });
+      }
+      if (waiting && !payload.purchased && attempts < 10) {
+        attempts += 1;
+        window.setTimeout(() => {
+          void loadSession();
+        }, 2000);
+      }
+    }
+
+    void loadSession().catch(() => {
+      router.push("/");
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   if (!data) return <FunnelLoading label="Loading your confirmation..." />;

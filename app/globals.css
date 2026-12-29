@@ -247,9 +247,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .discover-card { overflow: hidden; padding: 0 22px 24px; }
 .discover-visual {
-  margin: 16px -6px 18px; min-height: 148px; border-radius: 18px;
-  display: grid; place-items: center;
+  position: relative;
+  margin: 16px -6px 18px; min-height: 168px; border-radius: 18px;
+  overflow: hidden;
   background: linear-gradient(180deg, #f6f9ff 0%, #e7f0ff 100%);
+}
+.discover-visual img {
+  width: 100%; height: 168px; object-fit: cover;
+}
+.discover-visual .num-badge {
+  position: absolute; left: 12px; top: 12px;
 }
 .discover-card h3, .reason-card h3 { margin: 0 0 8px; font-size: 22px; }
 .free-band {

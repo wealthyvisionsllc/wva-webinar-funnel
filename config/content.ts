@@ -56,9 +56,9 @@ export const landing = {
     eyebrow: "Inside the workshop",
     title: "What you'll discover in the free live workshop",
     items: [
-      ["Mastering the Market (Technical Analysis)", "Read the market with a plan you can repeat."],
-      ["The Mind (Psychology)", "Stay disciplined when the trade gets emotional."],
-      ["The Money (Risk/Trade Management)", "Protect capital first."],
+      ["Mastering the Market (Technical Analysis)", "Read the market with a plan you can repeat.", "/images/pillars/market.jpg"],
+      ["The Mind (Psychology)", "Stay disciplined when the trade gets emotional.", "/images/pillars/mind.jpg"],
+      ["The Money (Risk/Trade Management)", "Protect capital first.", "/images/pillars/money.jpg"],
     ],
     close: [],
     freeLive: {

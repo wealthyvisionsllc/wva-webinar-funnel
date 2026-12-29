@@ -59,9 +59,15 @@ async function HomeContent() {
               <h2 className="rv">{landing.pillars.title}</h2>
             </header>
             <div className="cards-3">
-              {landing.pillars.items.map(([title, body], index) => (
+              {landing.pillars.items.map(([title, body, image], index) => (
                 <article className="discover-card rv" key={title}>
                   <div className="discover-visual">
+                    <Image
+                      src={image}
+                      alt={`${title} illustration`}
+                      width={640}
+                      height={480}
+                    />
                     <span className="num-badge">0{index + 1}</span>
                   </div>
                   <h3>{title}</h3>

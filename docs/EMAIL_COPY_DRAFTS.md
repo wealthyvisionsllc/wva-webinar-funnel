@@ -9,7 +9,9 @@ Method name: ICE Method.
 
 ActiveCampaign owns confirmation, reminders, nurture, and post-webinar follow-up. The webinar app writes the contact fields and eligibility tags only. Do not add a second sender.
 
-## 1. Registration confirmation (app, transactional)
+## 1. Registration confirmation (ActiveCampaign WEB-0, inactive until approved)
+
+Trigger: `webinar:registered` (127). List 10 membership is not the entry condition.
 
 **Subject:** You're registered for Sunday's masterclass
 
@@ -30,7 +32,7 @@ Abel
 
 ## 2. Pre-webinar educational nurture (ActiveCampaign, inactive until approved)
 
-Entry: subscribed to WVA Webinar Funnel, tagged `webinar:registered`, not tagged Active Community Member (105).
+Entry: tagged `webinar:nurture` (148). Do not start this automation from list 10 subscription. Exclude Active Community Member (105).
 Exit: webinar attended, unsubscribed, or tagged 105/118/133.
 Do not send if the session starts in under 24 hours.
 
@@ -54,7 +56,7 @@ Faith can shape how you steward risk and responsibility. It does not remove the 
 
 Abel
 
-## 3. 24-hour reminder (app)
+## 3. 24-hour reminder (ActiveCampaign WEB-R24, inactive until approved)
 
 **Subject:** Tomorrow at 8 PM ET: your masterclass seat
 
@@ -68,7 +70,7 @@ Access: {{join_url}}
 
 Abel
 
-## 4. 3-hour reminder (app)
+## 4. 3-hour reminder (ActiveCampaign WEB-R3, inactive until approved)
 
 **Subject:** Three hours until the masterclass
 
@@ -81,7 +83,7 @@ Access: {{join_url}}
 
 Abel
 
-## 5. 1-hour reminder (app)
+## 5. 1-hour reminder (ActiveCampaign WEB-R1, inactive until approved)
 
 **Subject:** One hour until we go live
 
@@ -92,7 +94,7 @@ Access: {{join_url}}
 
 Abel
 
-## 6. 15-minute reminder (app)
+## 6. 15-minute reminder (ActiveCampaign WEB-R15, inactive until approved)
 
 **Subject:** We start in 15 minutes
 
@@ -103,7 +105,7 @@ Access: {{join_url}}
 
 Abel
 
-## 7. Live-now notification (app)
+## 7. Live-now notification (ActiveCampaign WEB-LIVE, inactive until approved)
 
 **Subject:** We're live now
 
@@ -170,7 +172,9 @@ If the replay helped you see the process more clearly, the application for a str
 
 Abel
 
-## 12. $49 course buyer nurture (app transactional receipt + optional AC)
+## 12. $49 course buyer nurture (ActiveCampaign WEB-49, inactive until approved)
+
+Trigger: `purchase:basics` (134).
 
 **Subject:** Your WVA Basics course access
 
@@ -189,5 +193,6 @@ Abel
 - Confirmation is transactional and still sends if marketing consent is off.
 - Reminders require marketing consent and skip unsubscribed or suppressed contacts.
 - Contacts tagged Active Community Member (105) are excluded from marketing tags and sequences.
-- App cron/queue is the only sender for confirmation and reminders.
-- ActiveCampaign is the only sender for nurture and post-webinar behavioral sequences, and those automations stay inactive until Abel approves.
+- ActiveCampaign is the only sender for confirmation, reminders, nurture, and post-webinar follow-up.
+- Those automations stay inactive until Abel approves.
+- List 10 membership is not registration and is not an automation trigger.

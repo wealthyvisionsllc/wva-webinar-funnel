@@ -11,7 +11,7 @@ These items must be confirmed before launch. The application is functional in de
 - Confirmation and reminder email provider credentials
 - SMS provider credentials, if SMS reminders will be used
 - Close CRM API key or replacement CRM webhook
-- ActiveCampaign list and automation IDs
+- ActiveCampaign list ID 10 is `WVA Webinar Funnel`. Do not treat its ~201 legacy subscribers as webinar registrations. Automations 37–40 and 50–57 stay inactive until Abel approves.
 - Admin password rotation
 - Meta Pixel, Conversions API, GA4, and Google Ads IDs
 - Founder welcome / special-offer / confirmation videos, if they will be used

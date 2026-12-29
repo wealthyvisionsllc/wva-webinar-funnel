@@ -63,6 +63,24 @@ test("offer-reached uses verified intervals, including rejoin", () => {
   assert.equal(reached, true);
 });
 
+test("registration counts come from Supabase seats, not ActiveCampaign list size", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const reporting = await readFile(new URL("../app/api/admin/reporting/route.ts", import.meta.url), "utf8");
+  const overview = await readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
+  const activecampaign = await readFile(new URL("../lib/integrations/activecampaign.ts", import.meta.url), "utf8");
+  assert.match(reporting, /webinar_registrations/);
+  assert.match(overview, /webinar_registrations/);
+  assert.doesNotMatch(reporting, /active_subscribers|ACTIVECAMPAIGN_LIST_ID/);
+  assert.doesNotMatch(overview, /active_subscribers|ACTIVECAMPAIGN_LIST_ID/);
+  assert.match(reporting, /from\("webinar_registrations"\)/);
+  assert.match(activecampaign, /List membership is for delivery only/);
+  const subscribeFn = activecampaign.slice(
+    activecampaign.indexOf("export async function addToWebinarList"),
+    activecampaign.indexOf("export async function writeFields"),
+  );
+  assert.doesNotMatch(subscribeFn, /webinar:registered|addTag/);
+});
+
 test("unsubscribed contacts stay suppressed for marketing reminders", () => {
   const contact = { emailMarketingConsent: false, unsubscribedAt: "2026-12-01T00:00:00.000Z" };
   const confirmationAllowed = true;

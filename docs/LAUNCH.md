@@ -12,7 +12,7 @@ The app is the data source. ActiveCampaign is the only sender for confirmation, 
 
 1. Save the contact and seat in Supabase.
 2. Register the attendee with Zoom when credentials exist and store the personal join URL.
-3. Upsert the ActiveCampaign contact, subscribe them to `WVA Webinar Funnel` unless unsubscribed, write session fields, and apply eligibility tags.
+3. Upsert the ActiveCampaign contact, subscribe them to list 10 `WVA Webinar Funnel` unless unsubscribed, write session fields, and apply eligibility tags. List membership is not a registration.
 4. Upsert the Close lead by email.
 5. Hand confirmation and eligible reminders to ActiveCampaign by tag. The app does not send those emails.
 
@@ -20,8 +20,9 @@ The app is the data source. ActiveCampaign is the only sender for confirmation, 
 
 Abel is copying VSL Close, ActiveCampaign, and Zoom values to Preview. Do not change Production env from this branch.
 
+Preview already has `ACTIVECAMPAIGN_LIST_ID=10` for `WVA Webinar Funnel`. That list is a renamed 14-day experience list with about 201 legacy subscribers. Count registrations from Supabase seats or the `webinar:registered` tag, never from list size. See `docs/AC_AUTOMATIONS.md`.
+
 Still needed:
-- `ACTIVECAMPAIGN_LIST_ID` for the new `WVA Webinar Funnel` list
 - `CRON_SECRET`, `APP_SECRET`, `ADMIN_PASSWORD`, `NEXT_PUBLIC_SITE_URL`
 - `ZOOM_MEETING_ID`, `ZOOM_WEBHOOK_SECRET_TOKEN`
 - `WEBINAR_OFFER_AT_MINUTES`
@@ -62,6 +63,7 @@ The job generates sessions, classifies completed-session attendance, and stages 
 
 - Confirm the January 3, 2027 8:00 PM EST session is open.
 - Spot-check a test registration: Supabase seat, Close lead, AC fields/tags, Zoom registrant.
+- Count registrations from Supabase seats or tag `webinar:registered`. Do not use list 10 subscriber count.
 - Confirm ActiveCampaign, not the app, sent confirmation.
 - Confirm late test registration did not receive a past reminder tag.
 - 7:00 / 7:45 / 8:00 PM ET: AC reminder and live-now automations, if approved and active.

@@ -207,6 +207,7 @@ export async function maySubscribe(contactId: string) {
 }
 
 export async function addToWebinarList(contactId: string) {
+  // List membership is for delivery only. It is not a webinar registration.
   const list = process.env.ACTIVECAMPAIGN_LIST_ID;
   if (!list) return false;
   if (!(await maySubscribe(contactId))) return false;

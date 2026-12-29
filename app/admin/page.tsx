@@ -107,7 +107,7 @@ export default async function AdminPage({
           <h2>{attended}</h2>
         </article>
       </div>
-      <p className="muted">Revenue per registrant = refund-adjusted course revenue / webinar registrations. Advertising spend is not assumed.</p>
+      <p className="muted">Registration counts come from Supabase seats, not ActiveCampaign list size. Revenue per registrant = refund-adjusted course revenue / webinar registrations. Advertising spend is not assumed.</p>
       <h2>Daily registration volume</h2>
       <div className="chart-bars">
         {dailyEntries.length ? (

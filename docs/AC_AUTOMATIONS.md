@@ -4,6 +4,21 @@ ActiveCampaign is the only email sender. The webinar app writes contacts, list m
 
 All automations below must stay **inactive/draft** until Abel approves. Existing WEB-1 through WEB-4 drafts (automations 37–40) stay inactive.
 
+## List 10 is not webinar registration
+
+`WVA Webinar Funnel` is ActiveCampaign list ID **10**. Set `ACTIVECAMPAIGN_LIST_ID=10`.
+
+Abel renamed an old list to this name. The list still has stringid `wva14-dayexperience` and about 201 active subscribers from the former 14-day experience. Those people never registered for a webinar.
+
+Do not treat list membership or list size as registration:
+
+- Automation triggers stay tag-based (`webinar:registered` and the other eligibility tags). Do not use “subscribes to list”.
+- Registration and reporting counts come from Supabase `webinar_registrations` seats, or from the `webinar:registered` tag. Never from list 10 subscriber count.
+- The app may subscribe a real registrant to list 10 for delivery, unless that contact is unsubscribed. Subscribing does not apply webinar tags and does not create a seat.
+- Do not broadcast these automation emails to list 10. A list send would reach the legacy 14-day subscribers.
+
+Verified December 29, 2026: automations 37–40 and 50–57 are drafts (`status` 0), entered 0, and each starts on a tag. Their email steps already include list 10. They also still include lists 3, 5, 7, and 8 from ActiveCampaign’s default audience. Leave those drafts inactive. Do not send them as campaigns.
+
 ## Fields created for this funnel
 
 | ID | Title | Type | Use |
@@ -43,33 +58,31 @@ On every registration, including a new Sunday:
 
 ## Automations to keep inactive
 
-| Name | Trigger | Wait | Send | Exit / suppression |
-| --- | --- | --- | --- | --- |
-| WVA — WEB-0: Registration Confirmation | tag 127 added, runs multiple | none | confirmation email | unsubscribe |
-| WVA — WEB-R24: 24-hour reminder | tag 143 | wait until field 47 | 24-hour reminder | unsubscribe |
-| WVA — WEB-R3: 3-hour reminder | tag 144 | wait until field 48 | 3-hour reminder | unsubscribe |
-| WVA — WEB-R1: 1-hour reminder | tag 145 | wait until field 49 | 1-hour reminder | unsubscribe |
-| WVA — WEB-R15: 15-minute reminder | tag 146 | wait until field 50 | 15-minute reminder | unsubscribe |
-| WVA — WEB-LIVE: Live now | tag 147 | wait until field 51 | live-now email | unsubscribe |
-| WVA — WEB-NURTURE: Pre-webinar nurture | tag 148 | 1 day between 2 emails | nurture emails | unsubscribe, attended, tag 105 |
-| WVA — WEB-1: Registered, Did Not Attend | tag 131 | existing draft 37 | no-show emails | unsubscribe, attended |
-| WVA — WEB-2: Left Before the Offer | tag 132 | existing draft 38 | follow-up | unsubscribe |
-| WVA — WEB-3: Offer, Did Not Apply | tag 129 | existing draft 39 | follow-up | application started, unsubscribe |
-| WVA — WEB-4: Replay Follow-Up | tag 142 | existing draft 40 | replay emails | unsubscribe |
-| WVA — WEB-49: $49 course buyer nurture | tag 134 | none | course access email | unsubscribe |
+| ID | Name | Trigger | Wait | Send | Exit / suppression |
+| --- | --- | --- | --- | --- | --- |
+| 50 | WVA — WEB-0: Registration Confirmation | tag 127 added, runs multiple | none | confirmation email | unsubscribe |
+| 51 | WVA — WEB-R24: 24-hour reminder | tag 143 | wait until field 47 | 24-hour reminder | unsubscribe |
+| 52 | WVA — WEB-R3: 3-hour reminder | tag 144 | wait until field 48 | 3-hour reminder | unsubscribe |
+| 53 | WVA — WEB-R1: 1-hour reminder | tag 145 | wait until field 49 | 1-hour reminder | unsubscribe |
+| 54 | WVA — WEB-R15: 15-minute reminder | tag 146 | wait until field 50 | 15-minute reminder | unsubscribe |
+| 55 | WVA — WEB-LIVE: Live now | tag 147 | wait until field 51 | live-now email | unsubscribe |
+| 56 | WVA — WEB-NURTURE: Pre-webinar nurture | tag 148 | 1 day between 2 emails | nurture emails | unsubscribe, attended, tag 105 |
+| 37 | WVA — WEB-1: Registered, Did Not Attend | tag 131 | existing draft 37 | no-show emails | unsubscribe, attended |
+| 38 | WVA — WEB-2: Left Before the Offer | tag 132 | existing draft 38 | follow-up | unsubscribe |
+| 39 | WVA — WEB-3: Offer, Did Not Apply | tag 129 | existing draft 39 | follow-up | application started, unsubscribe |
+| 40 | WVA — WEB-4: Replay Follow-Up | tag 142 | existing draft 40 | replay emails | unsubscribe |
+| 57 | WVA — WEB-49: $49 course buyer nurture | tag 134 | none | course access email | unsubscribe |
 
 Tag 105 is suppressed for nurture and post-webinar sales sequences. Confirmation and reminders still go to a registered contact unless they unsubscribed.
 
-## UI steps if the drafts are not in ActiveCampaign
+## UI steps if a draft has to be rebuilt
 
-Active Intelligence held the draft-automation requests for approval, so these automations may not exist yet. To build one in the ActiveCampaign UI:
+The drafts above already exist and stay inactive. If one has to be rebuilt in the ActiveCampaign UI:
 
 1. Automations → Create an automation → Start from scratch.
 2. Name it exactly as in the table.
-3. Trigger: Tag is added. Choose the tag in the table. Enable “Runs multiple times”.
+3. Trigger: Tag is added. Choose the tag in the table. Enable “Runs multiple times”. Do not use “Subscribes to a list”.
 4. If the row has a wait, add Wait → Wait until a custom date field → choose the datetime field.
-5. Add Send email. From: Abel | Wealthy Visions `<abel@wealthyvisions.com>`. Paste the matching copy from `docs/EMAIL_COPY_DRAFTS.md`. Use personalization `%WEBINAR_SESSION_DATETIME_ET%`, `%WEBINAR_JOIN_URL%`, `%WEBINAR_CALENDAR_URL%`, `%WEBINAR_REPLAY_URL%`.
+5. Add Send email. From: Abel | Wealthy Visions `<abel@wealthyvisions.com>`. Paste the matching copy from `docs/EMAIL_COPY_DRAFTS.md`. Use personalization `%WEBINAR_SESSION_DATETIME_ET%`, `%WEBINAR_JOIN_URL%`, `%WEBINAR_CALENDAR_URL%`, `%WEBINAR_REPLAY_URL%`. Associate the email with list 10 only if ActiveCampaign requires a list.
 6. Save. Leave the automation **Inactive**.
 7. Do not activate until Abel approves copy and go-live.
-
-List `WVA Webinar Funnel` still needs its numeric ID in `ACTIVECAMPAIGN_LIST_ID`.

@@ -12,6 +12,17 @@ export async function POST(request: Request) {
     return Response.json({ ok: false }, { status: 400 });
   }
   if (body.event === "endpoint.url_validation" && body.payload?.plainToken) {
+    if (
+      request.headers.get("x-zm-signature") &&
+      !verifyZoomSignature(
+        raw,
+        request.headers.get("x-zm-signature"),
+        request.headers.get("x-zm-request-timestamp"),
+        secret,
+      )
+    ) {
+      return Response.json({ ok: false }, { status: 401 });
+    }
     return Response.json(zoomValidationResponse(body.payload.plainToken, secret));
   }
   if (

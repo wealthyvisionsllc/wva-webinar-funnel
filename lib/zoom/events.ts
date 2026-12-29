@@ -11,7 +11,7 @@ import {
   updateRegistration,
   updateSession,
 } from "@/lib/db/repo";
-import { listUserRecordings, recordingReady } from "@/lib/integrations/zoom";
+import { latestCompletedRecording, zoomMeetingId } from "@/lib/integrations/zoom";
 import { normalizeEmail } from "@/lib/identity";
 
 type ZoomBody = {
@@ -83,8 +83,8 @@ export async function handleZoomEvent(body: ZoomBody) {
     occurrences?: { occurrence_id?: string; start_time?: string }[];
     participant?: { email?: string; join_time?: string; leave_time?: string; registrant_id?: string };
   };
-  const meetingId = object.id != null ? String(object.id) : process.env.ZOOM_MEETING_ID || "";
-  if (process.env.ZOOM_MEETING_ID && meetingId && meetingId !== process.env.ZOOM_MEETING_ID) {
+  const meetingId = object.id != null ? String(object.id).replace(/\s+/g, "") : zoomMeetingId();
+  if (zoomMeetingId() && meetingId && meetingId !== zoomMeetingId()) {
     return { ignored: "other-meeting" };
   }
   const occurrenceId = object.occurrence_id || object.occurrences?.[0]?.occurrence_id || null;
@@ -92,12 +92,11 @@ export async function handleZoomEvent(body: ZoomBody) {
   const session = await findSessionByZoom({ meetingId, occurrenceId, startIso });
 
   if (body.event === "recording.completed") {
-    const recordings = await listUserRecordings();
-    const ready = recordings.find((item) => recordingReady(item));
-    if (session && ready?.share_url) {
+    const ready = await latestCompletedRecording(meetingId || zoomMeetingId());
+    if (session && ready?.shareUrl) {
       await updateSession(session.id, {
-        replay_share_url: ready.share_url,
-        replay_passcode: ready.recording_play_passcode || ready.password || null,
+        replay_share_url: ready.shareUrl,
+        replay_passcode: ready.passcode || null,
         replay_ready_at: new Date().toISOString(),
       });
     }
@@ -137,7 +136,7 @@ export async function handleZoomEvent(body: ZoomBody) {
     return { ok: true };
   }
 
-  if (body.event === "meeting.ended" && session) {
+  if ((body.event === "meeting.ended" || body.event === "webinar.ended") && session) {
     await updateSession(session.id, { status: "completed" });
     await classifySessionAttendance(session.id);
     return { ok: true };

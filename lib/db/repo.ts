@@ -54,6 +54,8 @@ export async function ensureUpcomingSessions(now = new Date()) {
         ).toISOString(),
         status: "registration_open",
         override_kind: "none",
+        zoom_meeting_id: process.env.ZOOM_MEETING_ID ? String(process.env.ZOOM_MEETING_ID).replace(/\s+/g, "") : null,
+        offer_at_minutes: Number(process.env.WEBINAR_OFFER_AT_MINUTES || "0") || null,
       },
       { onConflict: "slug" },
     );
@@ -649,7 +651,7 @@ export async function findSessionByZoom(input: { meetingId?: string | null; occu
     const { data } = await db
       .from("webinar_sessions")
       .select("*")
-      .eq("zoom_meeting_id", input.meetingId)
+      .eq("zoom_meeting_id", String(input.meetingId).replace(/\s+/g, ""))
       .order("scheduled_start_at", { ascending: true });
     const sessions = (data || []).map((row) => mapSession(row));
     return sessions.find((session) => session.status !== "completed" && session.status !== "canceled") || sessions[0] || null;

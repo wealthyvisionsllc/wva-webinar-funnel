@@ -1,5 +1,5 @@
 import { listSessions } from "@/lib/db/repo";
-import { listUserRecordings, recordingReady } from "@/lib/integrations/zoom";
+import { shareUrlWithPasscode } from "@/lib/zoom/replay";
 
 export async function GET() {
   const sessions = await listSessions();
@@ -14,7 +14,7 @@ export async function GET() {
   if (published) {
     return Response.json({
       available: true,
-      url: published.replayShareUrl || published.replayUrl,
+      url: shareUrlWithPasscode(published.replayShareUrl || published.replayUrl || "", published.replayPasscode || ""),
       title: published.title,
       sessionDate: published.scheduledStartAt,
       passcode: published.replayPasscode,
@@ -31,16 +31,6 @@ export async function GET() {
       title: previous.title,
       sessionDate: previous.scheduledStartAt,
     });
-  }
-
-  try {
-    const recordings = await listUserRecordings();
-    const ready = recordings.find((item) => recordingReady(item));
-    if (ready?.share_url && process.env.REPLAY_OVERRIDE_URL) {
-      return Response.json({ available: true, url: process.env.REPLAY_OVERRIDE_URL, title: "The Trading Independence Masterclass" });
-    }
-  } catch {
-    // Replay lookup stays unavailable until a recording is published.
   }
 
   if (process.env.REPLAY_OVERRIDE_URL) {

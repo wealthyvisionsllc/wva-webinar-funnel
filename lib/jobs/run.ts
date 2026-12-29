@@ -1,5 +1,5 @@
 import { ensureUpcomingSessions, listSessions, updateSession } from "@/lib/db/repo";
-import { listUserRecordings, recordingReady } from "@/lib/integrations/zoom";
+import { latestCompletedRecording } from "@/lib/integrations/zoom";
 import { classifySessionAttendance } from "@/lib/zoom/events";
 import { deriveSessionStatus } from "@/lib/webinar/schedule";
 
@@ -20,23 +20,21 @@ export async function runWebinarJobs() {
 
   let staged = 0;
   try {
-    const recordings = await listUserRecordings();
-    const ready = recordings.filter((item) => recordingReady(item));
+    const ready = await latestCompletedRecording();
     const current = await listSessions();
-    for (const recording of ready) {
-      const match = current.find(
-        (session) =>
-          recording.start_time &&
-          Math.abs(new Date(session.scheduledStartAt).getTime() - Date.parse(recording.start_time)) < 60 * 60_000,
-      );
-      if (match && recording.share_url && !match.replayPublished) {
-        await updateSession(match.id, {
-          replay_share_url: recording.share_url,
-          replay_passcode: recording.recording_play_passcode || recording.password || null,
-          replay_ready_at: new Date().toISOString(),
-        });
-        staged += 1;
-      }
+    const match = ready?.sessionDate
+      ? current.find(
+          (session) =>
+            Math.abs(new Date(session.scheduledStartAt).getTime() - Date.parse(ready.sessionDate)) < 60 * 60_000,
+        )
+      : null;
+    if (match && ready?.shareUrl && !match.replayPublished) {
+      await updateSession(match.id, {
+        replay_share_url: ready.shareUrl,
+        replay_passcode: ready.passcode || null,
+        replay_ready_at: new Date().toISOString(),
+      });
+      staged = 1;
     }
   } catch (error) {
     console.error("replay_stage_failed", error instanceof Error ? error.message : "unknown");

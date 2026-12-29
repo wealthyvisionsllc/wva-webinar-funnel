@@ -7,7 +7,7 @@ These items must be confirmed before launch. The application is functional in de
 - Verified $49 Whop checkout URL and product ID
 - Whop webhook secret
 - Course access / fulfillment URL
-- Webinar platform and per-session access configuration
+- Webinar platform and per-session access configuration. See `docs/ZOOM.md` for meeting `85831602243`, the licensed-host requirement, and VSL Zoom keep/retire notes.
 - Confirmation and reminder email provider credentials
 - SMS provider credentials, if SMS reminders will be used
 - Close CRM API key or replacement CRM webhook

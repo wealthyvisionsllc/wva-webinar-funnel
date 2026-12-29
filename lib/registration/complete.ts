@@ -1,5 +1,6 @@
 import { googleCalendarUrl } from "@/lib/calendar";
 import { siteUrl } from "@/lib/env";
+import { replayPageUrl } from "@/lib/zoom/replay";
 import { getAdminDb } from "@/lib/db/client";
 import { updateContact, updateRegistration } from "@/lib/db/repo";
 import { AC_TAGS, isClientContact, recordWebinarContact } from "@/lib/integrations/activecampaign";
@@ -96,7 +97,7 @@ export async function completeRegistrationSideEffects(input: {
         webinar_session_datetime_et: formatEasternDateTime(session.scheduledStartAt, session.timezone),
         webinar_occurrence_id: session.zoomOccurrenceId || "",
         webinar_registration_url: `${siteUrl()}/`,
-        webinar_replay_url: `${siteUrl()}/replay`,
+        webinar_replay_url: replayPageUrl() || `${siteUrl()}/replay`,
         webinar_join_url: joinUrl,
         webinar_calendar_url: googleCalendarUrl(session),
         webinar_remind_24h_at: formatAcDateTime(reminders[0].sendAt.toISOString()),

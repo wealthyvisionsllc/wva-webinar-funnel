@@ -1,3 +1,12 @@
+import {
+  recordingReady,
+  selectLatestCompleted,
+  type ZoomRecordingMeeting,
+} from "@/lib/zoom/replay";
+
+export type { ZoomRecordingMeeting };
+export { recordingReady, selectLatestCompleted };
+
 type TokenCache = { token: string; expiresAt: number };
 let tokenCache: TokenCache | null = null;
 
@@ -6,7 +15,7 @@ export function zoomConfigured() {
 }
 
 export function zoomMeetingId() {
-  return process.env.ZOOM_MEETING_ID || "";
+  return String(process.env.ZOOM_MEETING_ID || "").replace(/\s+/g, "");
 }
 
 async function zoomAccessToken() {
@@ -85,37 +94,58 @@ export async function registerZoomAttendee(input: {
   };
 }
 
-export type ZoomRecordingMeeting = {
-  id?: string | number;
-  uuid?: string;
-  start_time?: string;
-  share_url?: string;
-  password?: string;
-  recording_play_passcode?: string;
-  recording_files?: { file_type?: string; status?: string }[];
-};
-
-export function recordingReady(meeting: ZoomRecordingMeeting) {
-  if (!meeting.share_url) return false;
-  const files = meeting.recording_files || [];
-  if (!files.length) return false;
-  return files.every((file) => !file.status || file.status === "completed");
+function monthWindows(now = new Date()) {
+  const windows: { from: string; to: string }[] = [];
+  for (let index = 0; index < 4; index += 1) {
+    const to = new Date(now);
+    to.setUTCDate(to.getUTCDate() - index * 28);
+    const from = new Date(to);
+    from.setUTCDate(from.getUTCDate() - 27);
+    windows.push({ from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) });
+  }
+  return windows;
 }
 
 export async function listMeetingRecordings(meetingId = zoomMeetingId()) {
   if (!zoomConfigured() || !meetingId) return [];
-  const response = await zoomFetch(`/meetings/${encodeURIComponent(meetingId)}/recordings`);
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`Zoom recordings returned ${response.status}`);
-  const body = (await response.json()) as ZoomRecordingMeeting;
-  return body.share_url ? [body] : [];
+  const meetings: ZoomRecordingMeeting[] = [];
+  let hostId = "";
+  const latest = await zoomFetch(`/meetings/${encodeURIComponent(meetingId)}/recordings`);
+  if (latest.ok) {
+    const body = (await latest.json()) as ZoomRecordingMeeting;
+    meetings.push(body);
+    hostId = body.host_id || "";
+  } else if (latest.status !== 404) {
+    throw new Error(`Zoom recordings returned ${latest.status}`);
+  }
+  if (!hostId) {
+    const meeting = await zoomFetch(`/meetings/${encodeURIComponent(meetingId)}`);
+    if (meeting.ok) hostId = ((await meeting.json()) as { host_id?: string }).host_id || "";
+  }
+  if (hostId) {
+    for (const window of monthWindows()) {
+      const listed = await zoomFetch(
+        `/users/${encodeURIComponent(hostId)}/recordings?meeting_id=${encodeURIComponent(meetingId)}&from=${window.from}&to=${window.to}&page_size=30`,
+      );
+      if (listed.status === 401 || listed.status === 403) break;
+      if (!listed.ok) continue;
+      const body = (await listed.json()) as { meetings?: ZoomRecordingMeeting[] };
+      meetings.push(...(body.meetings || []));
+    }
+  }
+  const unique = new Map<string, ZoomRecordingMeeting>();
+  for (const meeting of meetings) {
+    const key = String(meeting.uuid || meeting.start_time || meeting.share_url || "");
+    if (key) unique.set(key, meeting);
+  }
+  return [...unique.values()];
 }
 
 export async function listUserRecordings() {
-  if (!zoomConfigured()) return [];
-  const response = await zoomFetch("/users/me/recordings?page_size=30");
-  if (!response.ok) throw new Error(`Zoom user recordings returned ${response.status}`);
-  const body = (await response.json()) as { meetings?: ZoomRecordingMeeting[] };
-  const meetingId = zoomMeetingId();
-  return (body.meetings || []).filter((meeting) => !meetingId || String(meeting.id) === String(meetingId));
+  return listMeetingRecordings();
+}
+
+export async function latestCompletedRecording(meetingId = zoomMeetingId()) {
+  const recordings = await listMeetingRecordings(meetingId);
+  return selectLatestCompleted(recordings, meetingId);
 }

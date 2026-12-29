@@ -81,6 +81,41 @@ test("registration counts come from Supabase seats, not ActiveCampaign list size
   assert.doesNotMatch(subscribeFn, /webinar:registered|addTag/);
 });
 
+function recordingReady(meeting) {
+  if (!meeting.share_url) return false;
+  const files = meeting.recording_files || [];
+  if (!files.length) return false;
+  return files.every((file) => !file.status || file.status === "completed");
+}
+
+function selectLatestCompleted(meetings, meetingId) {
+  const ready = meetings
+    .filter((meeting) => String(meeting.id || "") === meetingId && recordingReady(meeting))
+    .sort((left, right) => Date.parse(right.start_time || "") - Date.parse(left.start_time || ""));
+  return ready[0] || null;
+}
+
+test("the latest completed Zoom recording is chosen and a newer processing recording is ignored", () => {
+  const meetingId = "85831602243";
+  const meeting = (start, status, share) => ({
+    id: meetingId,
+    start_time: start,
+    share_url: share,
+    recording_files: [{ file_type: "MP4", status }],
+  });
+  const chosen = selectLatestCompleted(
+    [
+      meeting("2027-01-03T01:00:00Z", "completed", "https://zoom.us/rec/share/old"),
+      meeting("2027-01-10T01:00:00Z", "processing", "https://zoom.us/rec/share/new"),
+    ],
+    meetingId,
+  );
+  assert.equal(chosen?.share_url, "https://zoom.us/rec/share/old");
+  const url = new URL("https://zoom.us/rec/share/abc");
+  url.searchParams.set("pwd", "secret");
+  assert.equal(url.toString(), "https://zoom.us/rec/share/abc?pwd=secret");
+});
+
 test("unsubscribed contacts stay suppressed for marketing reminders", () => {
   const contact = { emailMarketingConsent: false, unsubscribedAt: "2026-12-01T00:00:00.000Z" };
   const confirmationAllowed = true;

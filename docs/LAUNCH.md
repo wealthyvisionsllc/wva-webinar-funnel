@@ -22,10 +22,12 @@ Abel is copying VSL Close, ActiveCampaign, and Zoom values to Preview. Do not ch
 
 Preview already has `ACTIVECAMPAIGN_LIST_ID=10` for `WVA Webinar Funnel`. That list is a renamed 14-day experience list with about 201 legacy subscribers. Count registrations from Supabase seats or the `webinar:registered` tag, never from list size. See `docs/AC_AUTOMATIONS.md`.
 
+Preview already has `ZOOM_MEETING_ID=85831602243` and `WEBINAR_OFFER_AT_MINUTES=75`. Zoom ownership, VSL keep/retire notes, and plan requirements are in `docs/ZOOM.md`.
+
 Still needed:
 - `CRON_SECRET`, `APP_SECRET`, `ADMIN_PASSWORD`, `NEXT_PUBLIC_SITE_URL`
-- `ZOOM_MEETING_ID`, `ZOOM_WEBHOOK_SECRET_TOKEN`
-- `WEBINAR_OFFER_AT_MINUTES`
+- `ZOOM_ACCOUNT_ID`, `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET`, `ZOOM_WEBHOOK_SECRET_TOKEN`
+- `WEBINAR_REGISTRATION_URL`, `WEBINAR_REPLAY_URL`
 - `WHOP_CHECKOUT_URL`, `WHOP_WEBHOOK_SECRET`, `COURSE_ACCESS_URL`
 - GitHub Actions secret `CRON_SECRET` and variable `WEBINAR_JOBS_URL` after go-live approval
 - `WEBINAR_JOBS_ENABLED=true` only after go-live approval

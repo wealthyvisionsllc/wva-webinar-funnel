@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { brand } from "@/config/app";
+import { Check, X } from "lucide-react";
+import { brand, company } from "@/config/app";
 import { landing } from "@/config/content";
 import { Faq } from "@/components/landing/faq";
 import { HeroCountdown } from "@/components/landing/hero-event";
@@ -162,25 +163,35 @@ async function HomeContent() {
 
         <Stories />
 
-        <section className="section mist">
+        <section className="section mist" id="fit">
           <div className="wrap">
             <header className="section-head section-head--center">
               <h2 className="rv">{landing.fit.title}</h2>
             </header>
-            <div className="cards-2">
-              <article className="panel card rv">
+            <div className="fit-grid">
+              <article className="fit-card fit-card--yes rv">
                 <h3>This is for you if:</h3>
                 <ul>
                   {landing.fit.yes.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>
+                      <span className="fit-mark" aria-hidden>
+                        <Check size={16} strokeWidth={2.6} />
+                      </span>
+                      <span>{item}</span>
+                    </li>
                   ))}
                 </ul>
               </article>
-              <article className="panel card rv">
+              <article className="fit-card fit-card--no rv">
                 <h3>This is not for you if:</h3>
                 <ul>
                   {landing.fit.no.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>
+                      <span className="fit-mark" aria-hidden>
+                        <X size={16} strokeWidth={2.6} />
+                      </span>
+                      <span>{item}</span>
+                    </li>
                   ))}
                 </ul>
               </article>
@@ -188,41 +199,52 @@ async function HomeContent() {
           </div>
         </section>
 
-        <section className="section" id="how">
-          <div className="wrap center">
-            <h2 className="rv">Three steps.</h2>
-            <div className="hsteps" style={{ marginTop: 36, textAlign: "left" }}>
+        <section className="section steps-band" id="how">
+          <div className="wrap">
+            <header className="section-head section-head--center">
+              <h2 className="rv">Three steps.</h2>
+            </header>
+            <div className="steps-track">
               {landing.steps.items.map(([title, body], index) => (
-                <article className="hstep rv" key={title}>
-                  <div className="num">0{index + 1}</div>
+                <article className="step-card rv" key={title}>
+                  <div className="step-num">0{index + 1}</div>
                   <h3>{title}</h3>
                   <p>{body}</p>
                 </article>
               ))}
             </div>
-            <p>{landing.steps.note}</p>
+            <p className="steps-note rv">{landing.steps.note}</p>
+            <div className="section-cta section-cta--center">
+              <RegisterButton source="steps" className="cta big">
+                {content.heroCta}
+              </RegisterButton>
+            </div>
           </div>
         </section>
 
         <Faq items={content.faqs} />
 
-        <section className="section" id="final">
+        <section className="section final-band" id="final">
           <div className="wrap">
             <div className="cta-panel rv">
-              <Image
-                src={brand.founderClose}
-                alt="Abel Melendez, founder of Wealthy Visions Academy"
-                width={682}
-                height={1024}
-              />
+              <div className="cta-panel-media">
+                <Image
+                  src={brand.founderClose}
+                  alt="Abel Melendez, founder of Wealthy Visions Academy"
+                  width={682}
+                  height={1024}
+                />
+                <p className="cta-panel-chip">{company.founder}</p>
+              </div>
               <div className="cta-panel-copy">
+                <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
                 <h2>{landing.final.title}</h2>
                 {landing.final.body ? <p>{landing.final.body}</p> : null}
                 <HeroCountdown />
                 <div className="section-cta">
-                  <RegisterButton source="final" className="cta cta--light">{landing.final.cta}</RegisterButton>
+                  <RegisterButton source="final" className="cta big">{landing.final.cta}</RegisterButton>
                 </div>
-                <p>{landing.final.note}</p>
+                <p className="cta-panel-note">{landing.final.note}</p>
               </div>
             </div>
           </div>

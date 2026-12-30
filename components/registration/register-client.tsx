@@ -4,10 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { brand, company } from "@/config/app";
 import { landing } from "@/config/content";
+import { MarketingHeadline } from "@/components/layout/marketing-headline";
 import { RegistrationForm } from "@/components/registration/registration-form";
 import { Countdown, useUpcomingSession } from "@/components/webinar/countdown";
 
-export function RegisterClient() {
+export function RegisterClient({
+  heroTitle,
+  heroAccent,
+  heroBody,
+}: {
+  heroTitle: string;
+  heroAccent: string;
+  heroBody: string;
+}) {
   const session = useUpcomingSession();
 
   return (
@@ -27,10 +36,7 @@ export function RegisterClient() {
         <div className="register-hero">
           <div className="register-copy">
             <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
-            <h1>
-              <span>{landing.hero.title}</span>
-              <span className="accent">{landing.hero.accent}</span>
-            </h1>
+            <MarketingHeadline title={heroTitle} accent={heroAccent} />
           </div>
           <figure className="register-visual">
             <Image
@@ -45,7 +51,7 @@ export function RegisterClient() {
             </div>
           </figure>
         </div>
-        <p className="register-body">{landing.hero.body}</p>
+        <p className="register-body">{heroBody}</p>
         <p className="register-live">
           <span className="live-dot" aria-hidden />
           Live online · {session ? session.displayDateTime : "Sunday at 8:00 PM EST"}

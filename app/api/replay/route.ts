@@ -1,3 +1,4 @@
+import { webinarDefaults } from "@/config/app";
 import { listSessions } from "@/lib/db/repo";
 import { shareUrlWithPasscode } from "@/lib/zoom/replay";
 
@@ -15,7 +16,7 @@ export async function GET() {
     return Response.json({
       available: true,
       url: shareUrlWithPasscode(published.replayShareUrl || published.replayUrl || "", published.replayPasscode || ""),
-      title: published.title,
+      title: webinarDefaults.title,
       sessionDate: published.scheduledStartAt,
       passcode: published.replayPasscode,
     });
@@ -28,7 +29,7 @@ export async function GET() {
     return Response.json({
       available: true,
       url: previous.replayUrl,
-      title: previous.title,
+      title: webinarDefaults.title,
       sessionDate: previous.scheduledStartAt,
     });
   }

@@ -47,6 +47,7 @@ export const offer = {
   currency: "USD",
   checkoutPlanId: "plan_JVQcto4rvr9Z5",
   checkoutUrl: "https://whop.com/checkout/plan_JVQcto4rvr9Z5",
+  accessUrl: "https://whop.com/wealthy-visions-trading/ice-method-trading-playbook/",
   communityUrl: "https://whop.com/wealthy-visions-academy/free-community1/",
   applyUrl: "https://go.wealthyvisions.com/apply?utm_source=webinar&utm_medium=web&utm_campaign=sunday-masterclass",
 } as const;

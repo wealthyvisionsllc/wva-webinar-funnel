@@ -14,7 +14,7 @@ export default async function IntegrationsPage() {
     ["Whop checkout", Boolean(process.env.WHOP_CHECKOUT_URL || process.env.WHOP_PLAN_ID)],
     ["Whop API", Boolean(process.env.WHOP_API_KEY)],
     ["Whop webhook", Boolean(process.env.WHOP_WEBHOOK_SECRET)],
-    ["Playbook access URL", Boolean(process.env.COURSE_ACCESS_URL)],
+    ["Playbook access URL", true],
     ["Close CRM", Boolean(process.env.CLOSE_API_KEY)],
     ["ActiveCampaign", Boolean(process.env.ACTIVECAMPAIGN_API_KEY)],
     ["ActiveCampaign webinar list", Boolean(process.env.ACTIVECAMPAIGN_LIST_ID)],

@@ -24,7 +24,7 @@ export async function GET() {
     purchased: Boolean(order && entitlement?.accessStatus === "active"),
     courseAccessUrl:
       entitlement?.accessStatus === "active"
-        ? content.courseAccessUrl || process.env.COURSE_ACCESS_URL || null
+        ? content.courseAccessUrl || process.env.COURSE_ACCESS_URL || offer.accessUrl
         : null,
     communityUrl: content.communityUrl,
     confirmationVideoUrl: content.confirmationVideoUrl,

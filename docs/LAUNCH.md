@@ -28,11 +28,16 @@ Still needed:
 - `CRON_SECRET`, `APP_SECRET`, `ADMIN_PASSWORD`, `NEXT_PUBLIC_SITE_URL`
 - `ZOOM_ACCOUNT_ID`, `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET`, `ZOOM_WEBHOOK_SECRET_TOKEN`
 - `WEBINAR_REGISTRATION_URL`, `WEBINAR_REPLAY_URL`
-- `WHOP_CHECKOUT_URL`, `WHOP_WEBHOOK_SECRET`, `COURSE_ACCESS_URL`
+- `WHOP_CHECKOUT_URL`, `WHOP_WEBHOOK_SECRET`
+- `COURSE_ACCESS_URL` is optional. If it is empty, buyer access defaults to `https://whop.com/wealthy-visions-trading/ice-method-trading-playbook/`.
 - GitHub Actions secret `CRON_SECRET` and variable `WEBINAR_JOBS_URL` after go-live approval
 - `WEBINAR_JOBS_ENABLED=true` only after go-live approval
 
 `RESEND_API_KEY` and `EMAIL_FROM` are not required.
+
+## Stored title and headline
+
+Existing Supabase rows can still say `The Trading Independence Masterclass`, and `published_content` can still hold the old hero `A Structured Approach to Day Trading` / `for Adults With Real Responsibilities.` The app replaces those stale values when it reads them. `supabase/migrations/003_webinar_title_and_headline.sql` updates the stored rows. Do not run that migration against production until Abel approves. Preview may share the production database.
 
 ## GitHub Actions jobs
 

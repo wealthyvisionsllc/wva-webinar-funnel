@@ -9,8 +9,8 @@ export const landing = {
   ],
   hero: {
     eyebrow: "Christian traders",
-    title: "A Structured Approach to Day Trading",
-    accent: "for Adults With Real Responsibilities.",
+    title: "There's a Better Way to Approach Day Trading",
+    accent: "for Faith-Driven Individuals",
     body: "Discover the three pillars of becoming a disciplined, independent trader and how to develop them through a structured, faith-centered approach — regardless of your current level of experience.",
     community: "",
     cta: "Reserve My Free Seat",
@@ -55,10 +55,38 @@ export const landing = {
   pillars: {
     eyebrow: "Inside the workshop",
     title: "What you'll discover in the free live workshop",
+    body: "In one live session, you’ll see how market reading, emotional discipline, and risk control work together — so you can trade with a process instead of reacting to every move.",
     items: [
-      ["Mastering the Market (Technical Analysis)", "Read the market with a plan you can repeat.", "/images/pillars/market.jpg"],
-      ["The Mind (Psychology)", "Stay disciplined when the trade gets emotional.", "/images/pillars/mind.jpg"],
-      ["The Money (Risk/Trade Management)", "Protect capital first.", "/images/pillars/money.jpg"],
+      {
+        title: "Mastering the Market (Technical Analysis)",
+        body: "Stop guessing at every candle. Learn a clear way to read price, wait for confirmation, and only consider a setup when the conditions are actually there.",
+        image: "/images/pillars/market.jpg",
+        points: [
+          "How to identify liquidity, market context, and the conditions that may create a trading opportunity",
+          "Why a liquidity sweep alone is not a trade signal",
+          "How the ICE sequence works: Identify, Confirm, then Execute",
+        ],
+      },
+      {
+        title: "The Mind (Psychology)",
+        body: "A good setup can still fall apart if emotion takes over. See how to stay patient, follow your rules, and keep one trade from turning into a revenge decision.",
+        image: "/images/pillars/mind.jpg",
+        points: [
+          "How to recognize impatience, fear, and the urge to force a trade",
+          "Why waiting for confirmation is part of the process, not a missed opportunity",
+          "How discipline and self-control protect both your decisions and your peace",
+        ],
+      },
+      {
+        title: "The Money (Risk/Trade Management)",
+        body: "Protecting capital comes first. Learn how predefined risk and trade management keep a single decision from putting more on the line than you planned.",
+        image: "/images/pillars/money.jpg",
+        points: [
+          "How to define risk before you enter a trade, not after it moves against you",
+          "When to skip a setup because the risk is larger than your rules allow",
+          "How stewardship keeps trading from taking over your time, money, and responsibilities",
+        ],
+      },
     ],
     close: [],
     freeLive: {

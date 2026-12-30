@@ -5,8 +5,17 @@ import { offer } from "@/config/app";
 import { landing } from "@/config/content";
 import { Footer } from "@/components/layout/footer";
 import { FunnelHeader, FunnelLoading } from "@/components/layout/funnel-header";
+import { MarketingHeadline } from "@/components/layout/marketing-headline";
 
-export function ReplayClient() {
+export function ReplayClient({
+  heroTitle,
+  heroAccent,
+  webinarTitle,
+}: {
+  heroTitle: string;
+  heroAccent: string;
+  webinarTitle: string;
+}) {
   const [replay, setReplay] = useState<{ available: boolean; url?: string; title?: string; passcode?: string | null } | null>(null);
   const [applyUrl, setApplyUrl] = useState(offer.applyUrl);
 
@@ -38,7 +47,8 @@ export function ReplayClient() {
         <section className="section">
           <div className="wrap replay-layout">
             <p className="eyebrow">Replay</p>
-            <h1>{replay.title || "Day Trading for Faith-Driven Individuals"}</h1>
+            <MarketingHeadline title={heroTitle} accent={heroAccent} />
+            <p className="offer-lede">{replay.title || webinarTitle}</p>
             <div className="replay-frame panel">
               {replay.available && replay.url ? (
                 /\.(mp4|webm)(\?|$)/i.test(replay.url) ? (

@@ -13,6 +13,7 @@ import { StickyCta } from "@/components/landing/sticky-cta";
 import { Stories } from "@/components/landing/stories";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { MarketingHeadline } from "@/components/layout/marketing-headline";
 import { RegisterButton } from "@/components/registration/registration-context";
 import { SessionProvider } from "@/components/webinar/session-context";
 import { getPublicUpcoming } from "@/lib/db/repo";
@@ -30,10 +31,7 @@ async function HomeContent() {
           <div className="wrap hero-split drop-anim">
             <div className="hero-copy">
               <p className="eyebrow hero-eyebrow">Free live event · Sunday @ 8PM EST</p>
-              <h1>
-                <span>{content.heroTitle}</span>
-                <span className="accent">{content.heroAccent}</span>
-              </h1>
+              <MarketingHeadline title={content.heroTitle} accent={content.heroAccent} />
               <p className="hero-body">{content.heroBody}</p>
               <div className="hero-cta">
                 <RegisterButton source="hero" className="cta big">
@@ -55,29 +53,38 @@ async function HomeContent() {
             <header className="section-head section-head--center">
               <p className="eyebrow rv">{landing.pillars.eyebrow}</p>
               <h2 className="rv">{landing.pillars.title}</h2>
+              <p className="rv">{landing.pillars.body}</p>
             </header>
             <div className="cards-3">
-              {landing.pillars.items.map(([title, body, image], index) => (
-                <article className="discover-card rv" key={title}>
+              {landing.pillars.items.map((item, index) => (
+                <article className="discover-card rv" key={item.title}>
                   <div className="discover-visual">
                     <Image
-                      src={image}
-                      alt={`${title} illustration`}
+                      src={item.image}
+                      alt={`${item.title} illustration`}
                       width={640}
                       height={480}
                     />
                     <span className="num-badge">0{index + 1}</span>
                   </div>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                  <ul className="discover-points">
+                    {item.points.map((point) => (
+                      <li key={point}>
+                        <Check size={16} aria-hidden />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               ))}
             </div>
             <div className="free-band rv">
               <div className="free-band-visual" aria-hidden>
                 <div className="free-check">
-                  {landing.pillars.items.map(([title]) => (
-                    <div className="free-check-row" key={title}>
+                  {landing.pillars.items.map((item) => (
+                    <div className="free-check-row" key={item.title}>
                       <span>✓</span>
                       <i />
                     </div>

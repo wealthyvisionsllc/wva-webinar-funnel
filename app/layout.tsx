@@ -12,13 +12,13 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-display", display: "
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "A Better Approach to Day Trading for Faith-Driven Individuals | Wealthy Visions Academy",
+    default: "There's a Better Way to Approach Day Trading for Faith-Driven Individuals | Wealthy Visions Academy",
     template: `%s | ${company.name}`,
   },
   description:
     "Discover the three pillars of becoming a disciplined, independent trader through a structured, faith-centered approach.",
   openGraph: {
-    title: "A Better Approach to Day Trading for Faith-Driven Individuals",
+    title: "There's a Better Way to Approach Day Trading for Faith-Driven Individuals",
     description:
       "Discover the three pillars of becoming a disciplined, independent trader through a structured, faith-centered approach.",
     siteName: company.name,

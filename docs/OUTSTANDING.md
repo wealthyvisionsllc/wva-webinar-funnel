@@ -6,7 +6,8 @@ These items must be confirmed before launch. The application is functional in de
 - Legal review of privacy, terms, and risk pages
 - Verified $27 ICE Method Trading Playbook Whop checkout URL and product ID
 - Whop webhook secret
-- Course access / fulfillment URL
+- Course access / fulfillment URL. Code defaults buyer access to `https://whop.com/wealthy-visions-trading/ice-method-trading-playbook/` when `COURSE_ACCESS_URL` and the admin playbook access URL are empty.
+- Apply `supabase/migrations/003_webinar_title_and_headline.sql` only after Abel approves. Do not run it against production from this branch.
 - Webinar platform and per-session access configuration. See `docs/ZOOM.md` for meeting `85831602243`, the licensed-host requirement, and VSL Zoom keep/retire notes.
 - Confirmation and reminder email provider credentials
 - SMS provider credentials, if SMS reminders will be used

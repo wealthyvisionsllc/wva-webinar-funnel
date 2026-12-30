@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { registrationHref } from "@/lib/registration-attribution";
 import type { ReactNode } from "react";
 
 export function RegisterButton({
@@ -12,9 +14,11 @@ export function RegisterButton({
   source: string;
   className?: string;
 }) {
+  const search = useSearchParams();
+  const pathname = usePathname();
   return (
     <Link
-      href="/register"
+      href={registrationHref(search.toString(), pathname)}
       className={className}
       onClick={() => {
         void fetch("/api/analytics", {

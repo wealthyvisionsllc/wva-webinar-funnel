@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
+        source: "/register",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         source: "/replay",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

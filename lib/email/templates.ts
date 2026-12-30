@@ -26,7 +26,7 @@ export function confirmationEmail(contact: Contact, session: WebinarSession, acc
     subject: "You're registered for Sunday's masterclass",
     text: `Hey ${contact.firstName},
 
-Your seat is saved for The Trading Independence Masterclass.
+Your seat is saved for Day Trading for Faith-Driven Individuals.
 
 ${sessionLines(session, accessUrl)}
 
@@ -89,14 +89,14 @@ ${footer()}`,
 
 export function courseBuyerEmail(contact: Contact, accessUrl: string | null): EmailTemplate {
   return {
-    subject: "Your WVA Basics course access",
+    subject: "Your ICE Method Trading Playbook",
     text: `Hey ${contact.firstName},
 
-Thank you for picking up the WVA Basics Trading Course. Your webinar seat is unchanged.
+Thank you for picking up the ICE Method Trading Playbook. Your webinar seat is unchanged.
 
-${accessUrl ? `Course access: ${accessUrl}` : "Course access details will follow from Whop."}
+${accessUrl ? `Playbook access: ${accessUrl}` : "Playbook access details will follow from Whop."}
 
-Work through the material at a pace that fits your responsibilities. The course is education, not a promise of trading results.
+Work through the material at a pace that fits your responsibilities. The playbook is education, not a promise of trading results.
 
 Abel
 

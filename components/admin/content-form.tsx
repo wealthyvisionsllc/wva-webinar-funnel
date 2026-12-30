@@ -64,7 +64,7 @@ export function ContentForm({ initial }: { initial: PublishedContent }) {
         <input value={content.applyUrl} onChange={(event) => update("applyUrl", event.target.value)} />
       </label>
       <label className="field">
-        Course price in cents
+        Playbook price in cents
         <input
           type="number"
           value={content.coursePriceMinor}
@@ -72,11 +72,11 @@ export function ContentForm({ initial }: { initial: PublishedContent }) {
         />
       </label>
       <label className="field">
-        Course checkout URL
+        Playbook checkout URL
         <input value={content.checkoutUrl} onChange={(event) => update("checkoutUrl", event.target.value)} />
       </label>
       <label className="field">
-        Course access URL
+        Playbook access URL
         <input value={content.courseAccessUrl} onChange={(event) => update("courseAccessUrl", event.target.value)} />
       </label>
       <label className="field">
@@ -102,7 +102,7 @@ export function ContentForm({ initial }: { initial: PublishedContent }) {
         Show confirmed attendee resources
       </label>
       <label className="field">
-        Course curriculum, one item per line
+        Playbook outline, one item per line
         <textarea
           value={content.curriculum.join("\n")}
           onChange={(event) => update("curriculum", event.target.value.split("\n"))}

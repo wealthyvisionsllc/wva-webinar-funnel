@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RegisterButton, useRegistration } from "@/components/registration/registration-context";
+import { RegisterButton } from "@/components/registration/registration-context";
 
 export function StickyCta() {
-  const { open } = useRegistration();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 180 && window.innerWidth <= 960);
@@ -16,7 +15,7 @@ export function StickyCta() {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
-  if (!visible || open) return null;
+  if (!visible) return null;
   return (
     <div className="sticky-cta">
       <RegisterButton source="sticky" className="cta">

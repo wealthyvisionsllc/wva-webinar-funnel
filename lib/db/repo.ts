@@ -317,6 +317,24 @@ export async function getEntitlement(contactId: string, productId = offer.produc
   return data ? mapEntitlement(data) : null;
 }
 
+export async function getContactByEmail(email: string) {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("contacts")
+    .select("*")
+    .eq("normalized_email", email.trim().toLowerCase())
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapContact(data) : null;
+}
+
+export async function getOrder(id: string) {
+  const db = getAdminDb();
+  const { data, error } = await db.from("orders").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? mapOrder(data) : null;
+}
+
 export async function getPaidOrder(contactId: string, productId = offer.productId) {
   const db = getAdminDb();
   const { data } = await db
@@ -358,7 +376,9 @@ export async function createPendingOrder(input: {
 export async function markOrderPaid(input: {
   provider: string;
   providerOrderId: string;
+  orderId?: string;
   contactId?: string;
+  email?: string;
   registrationId?: string;
 }) {
   const db = getAdminDb();
@@ -371,6 +391,9 @@ export async function markOrderPaid(input: {
   if (existing?.payment_status === "paid") return mapOrder(existing);
 
   let order = existing ? mapOrder(existing) : null;
+  if (!order && input.orderId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.orderId)) {
+    order = await getOrder(input.orderId);
+  }
   if (!order && input.contactId) {
     const { data } = await db
       .from("orders")
@@ -382,6 +405,23 @@ export async function markOrderPaid(input: {
       .limit(1)
       .maybeSingle();
     order = data ? mapOrder(data) : null;
+  }
+  if (!order && input.email) {
+    const contact = await getContactByEmail(input.email);
+    if (contact) {
+      const paid = await getPaidOrder(contact.id);
+      if (paid) return paid;
+      const { data } = await db
+        .from("orders")
+        .select("*")
+        .eq("contact_id", contact.id)
+        .eq("product_id", offer.productId)
+        .eq("payment_status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      order = data ? mapOrder(data) : null;
+    }
   }
   if (!order) throw new Error("Order not found");
 
@@ -541,13 +581,6 @@ export async function updateCommunication(id: string, patch: Record<string, unkn
 export async function getContactById(id: string) {
   const db = getAdminDb();
   const { data, error } = await db.from("contacts").select("*").eq("id", id).maybeSingle();
-  if (error) throw error;
-  return data ? mapContact(data) : null;
-}
-
-export async function getContactByEmail(email: string) {
-  const db = getAdminDb();
-  const { data, error } = await db.from("contacts").select("*").eq("normalized_email", email.trim().toLowerCase()).maybeSingle();
   if (error) throw error;
   return data ? mapContact(data) : null;
 }

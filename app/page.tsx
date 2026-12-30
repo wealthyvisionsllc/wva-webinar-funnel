@@ -13,8 +13,7 @@ import { StickyCta } from "@/components/landing/sticky-cta";
 import { Stories } from "@/components/landing/stories";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { RegisterButton, RegistrationProvider } from "@/components/registration/registration-context";
-import { RegistrationModal } from "@/components/registration/registration-modal";
+import { RegisterButton } from "@/components/registration/registration-context";
 import { SessionProvider } from "@/components/webinar/session-context";
 import { getPublicUpcoming } from "@/lib/db/repo";
 import { getPublishedContent } from "@/lib/content/published";
@@ -24,7 +23,6 @@ async function HomeContent() {
   const [session, content] = await Promise.all([getPublicUpcoming(), getPublishedContent()]);
   return (
     <SessionProvider initial={session}>
-    <RegistrationProvider>
       <Header />
       <main id="main">
         <section className="hero" id="hero">
@@ -257,9 +255,7 @@ async function HomeContent() {
         </section>
       </main>
       <Footer />
-      <RegistrationModal />
       <StickyCta />
-    </RegistrationProvider>
     </SessionProvider>
   );
 }

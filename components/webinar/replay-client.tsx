@@ -38,7 +38,7 @@ export function ReplayClient() {
         <section className="section">
           <div className="wrap replay-layout">
             <p className="eyebrow">Replay</p>
-            <h1>{replay.title || "The Trading Independence Masterclass"}</h1>
+            <h1>{replay.title || "Day Trading for Faith-Driven Individuals"}</h1>
             <div className="replay-frame panel">
               {replay.available && replay.url ? (
                 /\.(mp4|webm)(\?|$)/i.test(replay.url) ? (

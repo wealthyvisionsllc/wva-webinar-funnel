@@ -25,25 +25,45 @@ export function ThankYouClient() {
   const router = useRouter();
   const [data, setData] = useState<Payload | null>(null);
   const [resendMessage, setResendMessage] = useState("");
-  const confirming = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("purchase") === "confirming";
+  const confirming =
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("purchase") === "confirming";
 
   useEffect(() => {
-    fetch("/api/session")
-      .then(async (response) => {
-        if (!response.ok) {
-          router.push("/");
-          return;
-        }
-        setData(await response.json());
+    const waiting = new URLSearchParams(window.location.search).get("purchase") === "confirming";
+    let cancelled = false;
+    let attempts = 0;
+
+    async function loadSession() {
+      const response = await fetch("/api/session");
+      if (!response.ok) {
+        router.push("/");
+        return;
+      }
+      const payload = (await response.json()) as Payload;
+      if (cancelled) return;
+      setData(payload);
+      if (attempts === 0) {
         void fetch("/api/analytics", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ eventName: "thank_you_page_viewed" }),
         });
-      })
-      .catch(() => {
-        router.push("/");
-      });
+      }
+      if (waiting && !payload.purchased && attempts < 10) {
+        attempts += 1;
+        window.setTimeout(() => {
+          void loadSession();
+        }, 2000);
+      }
+    }
+
+    void loadSession().catch(() => {
+      router.push("/");
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   if (!data) return <FunnelLoading label="Loading your confirmation..." />;
@@ -65,7 +85,7 @@ export function ThankYouClient() {
             ) : (
               <p className="offer-confirm">Registration confirmed</p>
             )}
-            <h1>{data.purchased ? "You're registered. Course access is ready." : "You're registered."}</h1>
+            <h1>{data.purchased ? "You're registered. Playbook access is ready." : "You're registered."}</h1>
             <p className="offer-lede">
               {data.firstName ? `${data.firstName}, your seat is saved.` : "Your seat is saved."} Come Sunday ready to build a process.
             </p>
@@ -77,7 +97,7 @@ export function ThankYouClient() {
             <article className="event-panel">
               <div>
                 <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
-                <h2>The Trading Independence Masterclass</h2>
+                <h2>Day Trading for Faith-Driven Individuals</h2>
                 <p>{data.session.displayDateTime}</p>
               </div>
               <Countdown session={data.session} />
@@ -91,12 +111,12 @@ export function ThankYouClient() {
 
             {data.purchased ? (
               <article className="panel thank-course">
-                <p className="eyebrow">Foundational course</p>
-                <h2>Course access</h2>
-                <p>Your course purchase is confirmed.</p>
+                <p className="eyebrow">ICE Method Trading Playbook</p>
+                <h2>Playbook access</h2>
+                <p>Your playbook purchase is confirmed.</p>
                 {data.courseAccessUrl ? (
                   <a className="cta" href={data.courseAccessUrl}>
-                    Open Course Access
+                    Open Playbook Access
                   </a>
                 ) : (
                   <p>Access details will follow by email.</p>

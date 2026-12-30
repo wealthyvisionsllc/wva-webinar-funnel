@@ -8,9 +8,8 @@ export const registrationSchema = z.object({
   phone: z
     .string()
     .trim()
-    .optional()
-    .or(z.literal(""))
-    .refine((value) => !value || phonePattern.test(value), "Please enter a valid phone number."),
+    .min(1, "Please enter your phone number.")
+    .refine((value) => phonePattern.test(value), "Please enter a valid phone number."),
   emailMarketingConsent: z.boolean().optional().default(false),
   smsMarketingConsent: z.boolean().optional().default(false),
   website: z.string().optional().default(""),

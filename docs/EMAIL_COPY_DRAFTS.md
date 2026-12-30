@@ -17,7 +17,7 @@ Trigger: `webinar:registered` (127). List 10 membership is not the entry conditi
 
 Hey {{first_name}},
 
-Your seat is saved for The Trading Independence Masterclass.
+Your seat is saved for Day Trading for Faith-Driven Individuals.
 
 Date: {{session_date}}
 Time: {{session_time}}
@@ -172,19 +172,19 @@ If the replay helped you see the process more clearly, the application for a str
 
 Abel
 
-## 12. $49 course buyer nurture (ActiveCampaign WEB-49, inactive until approved)
+## 12. $27 Playbook buyer (ActiveCampaign WEB-27, inactive until approved)
 
-Trigger: `purchase:basics` (134).
+Trigger: `purchase:ice-playbook` (149).
 
-**Subject:** Your WVA Basics course access
+**Subject:** Your ICE Method Trading Playbook
 
 Hey {{first_name}},
 
-Thank you for picking up the WVA Basics Trading Course. Your webinar seat is unchanged.
+Thank you for picking up the ICE Method Trading Playbook. Your webinar seat is unchanged.
 
-Course access: {{course_access_url}}
+Playbook access: {{course_access_url}}
 
-Work through the material at a pace that fits your responsibilities. The course is education, not a promise of trading results.
+Work through the material at a pace that fits your responsibilities. The playbook is education, not a promise of trading results.
 
 Abel
 

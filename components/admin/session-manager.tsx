@@ -9,7 +9,7 @@ import { deriveSessionStatus } from "@/lib/webinar/schedule";
 export function SessionManager({ sessions }: { sessions: WebinarSession[] }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
-  const [creating, setCreating] = useState({ title: "The Trading Independence Masterclass", startLocal: "", durationMinutes: 90 });
+  const [creating, setCreating] = useState({ title: "Day Trading for Faith-Driven Individuals", startLocal: "", durationMinutes: 90 });
 
   async function send(body: Record<string, unknown>) {
     setMessage("");

@@ -1,6 +1,6 @@
 import { getRegistrationToken } from "@/lib/auth/registration";
 import { createPendingOrder, getPaidOrder, getRegistrationByToken, recordEvent, updateRegistration } from "@/lib/db/repo";
-import { checkoutAvailability, resolveCheckoutUrl } from "@/lib/integrations/payments";
+import { checkoutAvailability, createCheckoutUrl } from "@/lib/integrations/payments";
 
 export async function POST() {
   const token = await getRegistrationToken();
@@ -22,7 +22,13 @@ export async function POST() {
     contactId: record.contact.id,
     registrationId: record.registration.id,
   });
-  const checkoutUrl = resolveCheckoutUrl(order.id);
+  const checkoutUrl = await createCheckoutUrl({
+    orderId: order.id,
+    contactId: record.contact.id,
+    email: record.contact.email,
+    firstName: record.contact.firstName,
+    phone: record.contact.phone,
+  });
   if (!checkoutUrl) {
     return Response.json({ error: "Checkout is not configured.", disabled: true }, { status: 409 });
   }

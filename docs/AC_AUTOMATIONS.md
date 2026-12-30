@@ -45,6 +45,7 @@ Verified December 29, 2026: automations 37–40 and 50–57 are drafts (`status`
 | 146 | webinar:remind-15m | 15-minute send time is still in the future and marketing consent is on |
 | 147 | webinar:live-now | Session start is still in the future and marketing consent is on |
 | 148 | webinar:nurture | Session is more than 24 hours away, consent is on, and contact is not tag 105/118/133 |
+| 149 | purchase:ice-playbook | A paid ICE Method Trading Playbook purchase is confirmed |
 
 Late registrations do not receive these eligibility tags, so they cannot enter a reminder whose time has passed.
 
@@ -71,7 +72,7 @@ On every registration, including a new Sunday:
 | 38 | WVA — WEB-2: Left Before the Offer | tag 132 | existing draft 38 | follow-up | unsubscribe |
 | 39 | WVA — WEB-3: Offer, Did Not Apply | tag 129 | existing draft 39 | follow-up | application started, unsubscribe |
 | 40 | WVA — WEB-4: Replay Follow-Up | tag 142 | existing draft 40 | replay emails | unsubscribe |
-| 57 | WVA — WEB-49: $49 course buyer nurture | tag 134 | none | course access email | unsubscribe |
+| 57 | WVA — WEB-27: Playbook buyer | tag 149 `purchase:ice-playbook` | none | playbook access email | unsubscribe. Inactive. |
 
 Tag 105 is suppressed for nurture and post-webinar sales sequences. Confirmation and reminders still go to a registered contact unless they unsubscribed.
 

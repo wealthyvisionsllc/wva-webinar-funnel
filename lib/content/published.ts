@@ -31,7 +31,7 @@ export const defaultPublishedContent: PublishedContent = {
   communityUrl: offer.communityUrl,
   applyUrl: offer.applyUrl,
   coursePriceMinor: offer.priceMinor,
-  checkoutUrl: "",
+  checkoutUrl: offer.checkoutUrl,
   courseAccessUrl: "",
   specialOfferVideoUrl: "",
   confirmationVideoUrl: "",

@@ -55,7 +55,7 @@ export function LiveClient() {
           <div className="wrap live-layout">
             <div>
               <p className="eyebrow">Live masterclass</p>
-              <h1>The Trading Independence Masterclass</h1>
+              <h1>Day Trading for Faith-Driven Individuals</h1>
               {session ? <p className="offer-lede">{session.displayDateTime}</p> : null}
               <article className="event-panel">
                 {session ? <Countdown session={session} /> : <p>The next masterclass date will appear here shortly.</p>}

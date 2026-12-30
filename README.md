@@ -7,12 +7,12 @@ Recommended domain: `webinar.wealthyvisions.com`
 ## Funnel
 
 1. Landing page registration
-2. Optional $49 foundational course offer
+2. Optional $27 ICE Method Trading Playbook offer
 3. Confirmation, calendar, and community invitation
 4. Live Sunday masterclass
 5. Replay and mentorship application follow-up
 
-The free webinar seat is saved **before** the special offer is shown. Purchasing the course is never required to attend.
+The free webinar seat is saved **before** the special offer is shown. Purchasing the playbook is never required to attend.
 
 ## Stack
 

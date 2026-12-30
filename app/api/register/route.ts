@@ -9,9 +9,9 @@ import {
   updateRegistration,
   upsertContact,
 } from "@/lib/db/repo";
-import { confirmationEmail, sendEmail } from "@/lib/integrations/email";
+import { provisionZoomRegistration } from "@/lib/integrations/zoom";
+import { syncRegistrationEmail } from "@/lib/integrations/email";
 import { syncRegistrationToCrm } from "@/lib/integrations/crm";
-import { siteUrl } from "@/lib/env";
 import { normalizePhone, registrationSchema } from "@/lib/validation";
 import { isRegistrationOpen } from "@/lib/webinar/schedule";
 
@@ -73,13 +73,17 @@ export async function POST(request: Request) {
       contact.smsMarketingConsent,
     );
 
-    const email = confirmationEmail(contact, session, `${siteUrl()}/live`);
-    const emailResult = await sendEmail({ to: contact.email, subject: email.subject, text: email.text });
-    await updateRegistration(registration.id, {
-      confirmation_email_status: emailResult.ok ? (emailResult.skipped ? "queued" : "sent") : "failed",
-    });
+    try { await provisionZoomRegistration({ contact, registration, session }); }
+    catch { console.warn("zoom_registration_pending", registration.id); }
 
-    await syncRegistrationToCrm({ contact, registration, session });
+    if (!duplicate || registration.confirmationEmailStatus === "failed" || registration.confirmationEmailStatus === "pending") {
+      const emailResult = await syncRegistrationEmail({ contact, registration, session, token });
+      await updateRegistration(registration.id, {
+        confirmation_email_status: emailResult.ok ? (emailResult.skipped ? "pending" : "queued") : "failed",
+      });
+    }
+    const crmResult = await syncRegistrationToCrm({ contact, registration, session });
+    if (!crmResult.ok) console.warn("crm_sync_failed", registration.id, crmResult.provider);
     await recordEvent({
       eventName: "webinar_registration_completed",
       eventId: `reg_${registration.id}`,

@@ -1,7 +1,7 @@
 import { offer, reminderOffsetsMinutes, webinarDefaults } from "@/config/app";
 import { getAdminDb } from "@/lib/db/client";
 import { mapContact, mapEntitlement, mapOrder, mapRegistration, mapSession } from "@/lib/db/mappers";
-import { hashToken, randomToken } from "@/lib/security/crypto";
+import { hashToken, signValue } from "@/lib/security/crypto";
 import {
   defaultSchedule,
   deriveSessionStatus,
@@ -162,7 +162,7 @@ export async function registerForSession(input: {
     .eq("webinar_session_id", input.session.id)
     .maybeSingle();
 
-  const token = randomToken();
+  const token = signValue(`webinar-registration:v1:${input.contact.id}:${input.session.id}`);
   if (existing) {
     const { data, error } = await db
       .from("webinar_registrations")
@@ -247,7 +247,7 @@ export async function recordEvent(input: {
       webinar_registration_id: input.webinarRegistrationId || null,
       metadata: input.metadata || null,
     },
-    { onConflict: "event_id" },
+    { onConflict: "event_id", ignoreDuplicates: true },
   );
   if (error && error.code !== "23505") throw error;
 }
@@ -299,9 +299,10 @@ export async function scheduleReminders(registration: WebinarRegistration, sessi
     }
   }
 
-  await db.from("scheduled_communications").upsert(rows, {
-    onConflict: "webinar_registration_id,channel,message_type",
+  const { error } = await db.from("scheduled_communications").upsert(rows, {
+    onConflict: "webinar_registration_id,channel,message_type", ignoreDuplicates: true,
   });
+  if (error) throw error;
 }
 
 export async function getEntitlement(contactId: string, productId = offer.productId) {

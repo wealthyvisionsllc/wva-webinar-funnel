@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { hasSupabase, allowLivePayments } from "@/lib/env";
 import { AdminShell } from "@/components/admin/shell";
 import { isAdminAuthenticated } from "@/lib/auth/admin";
 
@@ -9,8 +10,8 @@ function status(configured: boolean) {
 export default async function IntegrationsPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin/login");
   const rows = [
-    ["Supabase", Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)],
-    ["Live payments", process.env.ALLOW_LIVE_PAYMENTS === "true"],
+    ["Supabase", hasSupabase()],
+    ["Live payments", allowLivePayments()],
     ["Whop checkout", Boolean(process.env.WHOP_CHECKOUT_URL)],
     ["Whop API", Boolean(process.env.WHOP_API_KEY)],
     ["Whop webhook", Boolean(process.env.WHOP_WEBHOOK_SECRET)],

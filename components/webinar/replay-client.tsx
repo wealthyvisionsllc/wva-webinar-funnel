@@ -51,7 +51,7 @@ export function ReplayClient({
             <p className="offer-lede">{replay.title || webinarTitle}</p>
             <div className="replay-frame panel">
               {replay.available && replay.url ? (
-                <video src={replay.url} controls />
+                <video src={replay.url} controls onPlay={() => void fetch("/api/replay/engagement", { method: "POST" }).catch(() => undefined)} />
               ) : (
                 <div className="replay-empty">
                   <p className="eyebrow">Replay</p>

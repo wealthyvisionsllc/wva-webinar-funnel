@@ -1,3 +1,4 @@
+import { isolatedTest } from "@/lib/runtime-scope";
 import { getAdminDb } from "@/lib/db/client";
 import { markOrderPaid, recordEvent } from "@/lib/db/repo";
 import { paymentBelongsToOffer, verifyWhopWebhook } from "@/lib/integrations/payments";
@@ -27,6 +28,7 @@ function metadataValue(metadata: PaymentData["metadata"], keys: string[]) {
 }
 
 export async function POST(request: Request) {
+  if (isolatedTest()) return Response.json({ error: "Disabled in isolated test environment" }, { status: 403 });
   const raw = await request.text();
   if (!verifyWhopWebhook(raw, request.headers)) {
     return Response.json({ error: "Invalid signature." }, { status: 401 });

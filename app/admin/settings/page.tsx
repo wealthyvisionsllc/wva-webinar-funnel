@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { allowLiveEmail, allowLivePayments } from "@/lib/env";
 import { AdminShell } from "@/components/admin/shell";
 import { offer, webinarDefaults } from "@/config/app";
 import { isAdminAuthenticated } from "@/lib/auth/admin";
@@ -13,8 +14,8 @@ export default async function SettingsPage() {
         <p>Schedule: Sunday {webinarDefaults.hour}:00 {webinarDefaults.timezone}</p>
         <p>Duration: {webinarDefaults.durationMinutes} minutes</p>
         <p>Course price: ${(offer.priceMinor / 100).toFixed(2)}</p>
-        <p>Live payments: {process.env.ALLOW_LIVE_PAYMENTS === "true" ? "enabled" : "disabled"}</p>
-        <p>Live email: {process.env.ALLOW_LIVE_EMAIL === "true" ? "enabled" : "disabled"}</p>
+        <p>Live payments: {allowLivePayments() ? "enabled" : "disabled"}</p>
+        <p>Live email: {allowLiveEmail() ? "enabled" : "disabled"}</p>
       </article>
     </AdminShell>
   );

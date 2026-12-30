@@ -1,0 +1,34 @@
+# WVA webinar backend — Phase 1/2 review checkpoint
+
+Base: `wealthyvisionsllc/wva-webinar-funnel`, master at a0403685af2125ea052cc5d1fd26e6ec532e0967. Changes are local only. Do not push until production environment access and integration tests are verified. No changes to VSL repository.
+
+## Database (completed)
+- New Supabase project: `wva-webinar-funnel`, US East, ref `bkzynwqbsqbmoobioazy`, URL `https://bkzynwqbsqbmoobioazy.supabase.co`.
+- Initial schema and provider tracking migration applied. All 11 public tables have RLS enabled, anon/authenticated SELECT denied, service-role SELECT granted. The absence of public policies is intentional for a server-only database.
+- Seeded eight weekly Sunday 8 PM ET sessions January 3–February 21, 2027. Synthetic insert/registration/queue test ran in transaction and rolled back; zero real lead records remain.
+- Old projects were not restorable. No old data imported.
+
+## Vercel environment (blocked by project permissions/sign-in)
+Vercel browser inspection revealed a separate already-attached and available Supabase production resource, `tytcqorxjvrccciaudea`. The connected Supabase plugin cannot access that project. Do not replace or disconnect it. The new `bkzynwqbsqbmoobioazy` project is an isolated test database only; do not migrate or overwrite production data yet.
+
+Vercel > Settings > Environment Variables: `WVA_TEST_SUPABASE_URL=https://bkzynwqbsqbmoobioazy.supabase.co` was saved as Config, scope Preview only. Still required: `WVA_TEST_SUPABASE_SECRET_KEY` from the NEW Supabase project's server-only API key, and a distinct random 32+ character `WVA_TEST_APP_SECRET`, both Secret and Preview only. Never paste secret values into chat or commit them. `lib/runtime-scope.ts` fails closed for incomplete test configuration and ignores test settings in production. It also disables all live providers in Preview and explicit local `WVA_TEST_MODE=true`. Existing production environment settings and database remain untouched. Do not push master or redeploy production. A preview must be explicitly approved; isolated local tests can use a securely provided test key instead.
+
+Vercel's existing env list indicates ActiveCampaign URL/list id currently scoped Preview only, AC/Close API keys Production, and Zoom webhook named `ZOOM_WEBHOOK_SECRET_TOKEN` but code expects `ZOOM_WEBHOOK_SECRET`. Zoom client secret not observed in the list (verify via search before asserting absent). Confirm and align scopes/names before eventual production approval; do not reveal keys.
+
+## ActiveCampaign (draft integration only)
+List ID 10; confirmed tags registered 127, reminders 143–147, no-show 131, left before offer 132, offer reached 129. Personalization fields 23–26, 43–51. Existing 12 WEB automations remain disabled. Code syncs contact and fields before adding registration tag; honours marketing consent and existing unsubscribe/bounce statuses. `queued` means accepted into provider workflow, not delivered. No real contacts tagged, subscribed or enrolled. Test field datetime format and trigger payload in a controlled contact first. Need independent transactional confirmation for people not opting into marketing; do not subscribe them to marketing as a workaround. Need a safe repeat-session rollover design (existing registration tag from a different session is fail-closed), automation content/CTA cleanup and suppression/exit rules before activation, as well as a delivery callback if reporting actual sent status. Confirm that automation triggers do not overlap with separate dispatcher or existing list triggers.
+
+## Close (draft integration only)
+`ALLOW_LIVE_CRM=false` until approved. Lookup exact normalized contact email; preserve existing lead stage, add Webby choice, use attribution on new lead. Verify the actual custom field type and source choice before enabling. A concurrent duplicate create window still needs a durable integration lock/reconciliation and retry job. CRM webhook fallback removed intentionally because contract is unknown. Existing leads not changed.
+
+## Zoom (draft integration only)
+Create or select the user-owned Zoom webinar with required registration, auto approval, and specific occurrence mapping; verify registrant endpoint requirements including required last name, webhook identity fields and account ID against the actual configured Zoom account. Set server-to-server OAuth credentials and webhook secret in protected env; keep `ALLOW_LIVE_ZOOM=false` until ready. Admin session endpoint accepts `zoomWebinarId` and optional `zoomOccurrenceId` on an update; admin UI still needs controls. Add per-registration join links; verified HMAC webhook only marks exact mapped registrants. No Zoom calls or actual participant records have been made. Must test registration response, URL validation, join/leave and replay. No-show and offer classification endpoint requires an admin-confirmed complete report and actual offer timestamp; automatic Zoom report retrieval/scheduling is not yet implemented. Unmatched reports are not treated as no-shows. No attendee-facing shared URL fallback for a Zoom-mapped session.
+
+## Reminder scheduler (draft only)
+`GET /api/cron/communications` accepts `Authorization: Bearer <CRON_SECRET>`. Needs a secure one-minute scheduler; current Vercel Hobby daily cron is not sufficient. Consider Supabase Cron + Vault/pg_net with approved service-only secret rather than upgrading Vercel without consent. Do NOT schedule until test provider flags, safe retry/recovery for interrupted jobs, consent handling, stale handling and ActiveCampaign triggers are validated. Current queue claims rows and marks provider acceptance queued; no delivery receipt. Current batch cap and sequential provider calls need load testing; registration API synchronous multi-provider calls need durable retry/offloading before paid campaign.
+
+## Verification and remaining launch blockers
+- Local typecheck, lint, unit tests, production build. No end-to-end provider or live registration test yet because Vercel is not connected and no Zoom credentials are available.
+- Test real registration, repeated registration, database and CRM dedupe, AC merges on weekly session rollover, opt-out, cross-device registration link, replay access, delayed event handling, retry/partial failures, and trusted provider conversion tracking. Secure purchase entitlement identity and authorization before payment flow activation (existing registration is not proof of email ownership). Do not expand access to paid resources using webinar links; current purchase entitlement flow must be reviewed separately.
+- Existing current repo offer configuration is ICE Playbook $27 (not previous $49 course); no changes made to pricing.
+- Keep all provider switches false until controlled end-to-end testing; do not merge/push/deploy without user approval.

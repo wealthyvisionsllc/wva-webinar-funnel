@@ -1,7 +1,6 @@
 import { getRegistrationToken } from "@/lib/auth/registration";
 import { getRegistrationByToken, hitRateLimit, updateRegistration } from "@/lib/db/repo";
-import { confirmationEmail, sendEmail } from "@/lib/integrations/email";
-import { siteUrl } from "@/lib/env";
+import { syncRegistrationEmail } from "@/lib/integrations/email";
 
 export async function POST(request: Request) {
   const token = await getRegistrationToken();
@@ -15,11 +14,13 @@ export async function POST(request: Request) {
     return Response.json({ error: "Please wait before requesting another confirmation email." }, { status: 429 });
   }
 
-  const email = confirmationEmail(record.contact, record.session, `${siteUrl()}/live`);
-  const result = await sendEmail({ to: record.contact.email, subject: email.subject, text: email.text });
+  if (record.registration.confirmationEmailStatus === "queued" || record.registration.confirmationEmailStatus === "sent") {
+    return Response.json({ error: "A confirmation has already been handed to the email provider. Check your inbox or spam folder." }, { status: 409 });
+  }
+  const result = await syncRegistrationEmail({ ...record, token });
   await updateRegistration(record.registration.id, {
-    confirmation_email_status: result.ok ? (result.skipped ? "queued" : "sent") : "failed",
+    confirmation_email_status: result.ok ? (result.skipped ? "pending" : "queued") : "failed",
   });
-  if (!result.ok) return Response.json({ error: "The confirmation email could not be sent." }, { status: 502 });
-  return Response.json({ ok: true, status: result.skipped ? "queued" : "sent" });
+  if (!result.ok || result.skipped) return Response.json({ error: "Email delivery is not available right now. Your seat remains reserved." }, { status: 503 });
+  return Response.json({ ok: true, status: "queued" });
 }

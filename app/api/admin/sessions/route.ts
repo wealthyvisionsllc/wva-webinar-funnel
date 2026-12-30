@@ -23,6 +23,8 @@ const schema = z.object({
   replayUrl: z.string().url().or(z.literal("")).optional(),
   joinUrl: z.string().url().or(z.literal("")).optional(),
   confirm: z.boolean().optional(),
+  zoomWebinarId: z.string().regex(/^\d+$/).optional(),
+  zoomOccurrenceId: z.string().min(1).max(100).optional(),
 });
 
 export async function POST(request: Request) {
@@ -75,6 +77,11 @@ export async function POST(request: Request) {
       ...(current.secureAccessConfiguration || {}),
       attendeeJoinUrl: input.joinUrl || null,
     };
+  }
+  if (input.zoomWebinarId) {
+    patch.provider = "zoom";
+    patch.provider_event_id = input.zoomWebinarId;
+    patch.secure_access_configuration = { ...(current.secureAccessConfiguration || {}), ...(patch.secure_access_configuration as object || {}), occurrenceId: input.zoomOccurrenceId || null };
   }
   if (input.startLocal) {
     if (!input.confirm) {

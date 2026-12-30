@@ -1,4 +1,5 @@
 import { offer } from "@/config/app";
+import { databaseConfig, isolatedTest, liveProviderEnabled } from "@/lib/runtime-scope";
 
 export function isProduction() {
   return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production";
@@ -9,19 +10,21 @@ export function isDevelopmentRuntime() {
 }
 
 export function siteUrl() {
+  if (isolatedTest()) return process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000";
   return process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 }
 
 export function hasSupabase() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const { url, key } = databaseConfig();
+  return Boolean(url && key);
 }
 
 export function allowLivePayments() {
-  return process.env.ALLOW_LIVE_PAYMENTS === "true" && Boolean(process.env.WHOP_CHECKOUT_URL || offer.checkoutUrl);
+  return liveProviderEnabled("ALLOW_LIVE_PAYMENTS") && Boolean(process.env.WHOP_CHECKOUT_URL || offer.checkoutUrl);
 }
 
 export function allowLiveEmail() {
-  return process.env.ALLOW_LIVE_EMAIL === "true";
+  return liveProviderEnabled("ALLOW_LIVE_EMAIL");
 }
 
 export function cronSecret() {
@@ -29,5 +32,8 @@ export function cronSecret() {
 }
 
 export function appSecret() {
-  return process.env.APP_SECRET || process.env.ADMIN_SESSION_SECRET || "dev-only-wva-webinar-secret-change-me";
+  const secret = isolatedTest() ? process.env.WVA_TEST_APP_SECRET : process.env.APP_SECRET || process.env.ADMIN_SESSION_SECRET;
+  if (secret && secret.length >= 32) return secret;
+  if (process.env.NODE_ENV === "production") throw new Error("Application signing secret is not configured");
+  return secret || "dev-only-wva-webinar-secret-change-me";
 }

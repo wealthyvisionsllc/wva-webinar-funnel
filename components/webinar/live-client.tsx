@@ -25,21 +25,21 @@ export function LiveClient({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    Promise.all([fetch("/api/session"), fetch("/api/live")])
-      .then(async ([sessionRes, liveRes]) => {
-        if (sessionRes.ok) {
-          const data = await sessionRes.json();
-          setSession(data.session);
-          setAllowed(true);
-        }
-        if (liveRes.ok) {
-          const live = await liveRes.json();
-          setJoinUrl(live.joinUrl || null);
-          if (live.session) setSession(live.session);
-        }
-      })
-      .catch(() => undefined)
-      .finally(() => setReady(true));
+    let cancelled = false;
+    async function refresh() {
+      try {
+        const res = await fetch("/api/live", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const live = await res.json();
+        if (cancelled) return;
+        setAllowed(Boolean(live.registered));
+        setJoinUrl(live.joinUrl || null);
+        setSession(live.session || null);
+      } finally { if (!cancelled) setReady(true); }
+    }
+    void refresh().catch(() => undefined);
+    const timer = setInterval(() => void refresh().catch(() => undefined), 15000);
+    return () => { cancelled = true; clearInterval(timer); };
   }, []);
 
   if (!ready) return <FunnelLoading label="Loading session details..." />;

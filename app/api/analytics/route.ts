@@ -1,6 +1,8 @@
 import { trackingEvents } from "@/lib/analytics/events";
 import { recordEvent } from "@/lib/db/repo";
 
+const serverOnly = new Set(["webinar_registration_completed", "course_purchase_completed", "webinar_attendance_confirmed", "application_completed", "strategy_call_booked", "mentorship_enrolled"]);
+
 export async function POST(request: Request) {
   const body = (await request.json()) as {
     eventName?: string;
@@ -11,9 +13,10 @@ export async function POST(request: Request) {
   if (!body.eventName || !trackingEvents.includes(body.eventName as (typeof trackingEvents)[number])) {
     return Response.json({ error: "Unknown event." }, { status: 400 });
   }
+  if (serverOnly.has(body.eventName)) return Response.json({ error: "Server event only." }, { status: 403 });
   await recordEvent({
     eventName: body.eventName,
-    eventId: body.eventId || `${body.eventName}_${crypto.randomUUID()}`,
+    eventId: `client_${body.eventName}_${crypto.randomUUID()}`,
     anonymousSessionId: body.anonymousSessionId,
     metadata: body.metadata || null,
   });

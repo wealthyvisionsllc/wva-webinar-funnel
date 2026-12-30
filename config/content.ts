@@ -9,8 +9,8 @@ export const landing = {
   ],
   hero: {
     eyebrow: "Christian traders",
-    title: "Learn A Better Approach to Day Trading",
-    accent: "for Faith-Driven Individuals.",
+    title: "There's a Better Way to Approach Day Trading",
+    accent: "for Faith-Driven Individuals",
     body: "Discover the three pillars of becoming a disciplined, independent trader and how to develop them through a structured, faith-centered approach — regardless of your current level of experience.",
     community: "",
     cta: "Reserve My Free Seat",

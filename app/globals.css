@@ -112,6 +112,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .lede { max-width: 680px; }
 .section-head { max-width: 720px; margin-bottom: 36px; }
 .section-head--center { margin-inline: auto; text-align: center; }
+.section-head--center > p:not(.eyebrow) { max-width: 46ch; margin: 12px auto 0; }
 .section-head .eyebrow { margin-bottom: 14px; }
 .section-head p { font-size: 18px; }
 .section-head .eyebrow { font-size: 13px; }
@@ -183,7 +184,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   align-items: center;
 }
 .hero h1 { font-size: clamp(36px, 4.6vw, 55px); margin: 12px 0 18px; max-width: 14ch; }
-.hero h1 span { display: block; }
+.hero h1 span, .live-page h1 span, .replay-page h1 span { display: block; }
 .hero-body { max-width: 38ch; margin: 0 0 24px; font-size: 18px; }
 .hero-cta { display: flex; justify-content: flex-start; margin: 0 0 28px; }
 .hero-trust {
@@ -245,7 +246,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   background: #fff; border: 1px solid var(--line); border-radius: 24px;
   box-shadow: 0 1px 2px rgba(12,13,18,.04), 0 10px 24px -16px rgba(12,13,18,.16);
 }
-.discover-card { overflow: hidden; padding: 0 22px 24px; }
+.discover-card { overflow: hidden; padding: 0 22px 24px; display: flex; flex-direction: column; }
+.discover-card p { margin: 0 0 16px; }
+.discover-points {
+  list-style: none; padding: 0; margin: auto 0 0;
+  display: grid; gap: 10px;
+}
+.discover-points li {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px;
+  align-items: start; color: var(--body); font-size: 14px; line-height: 1.45;
+}
+.discover-points svg { margin-top: 2px; color: var(--neon); }
 .discover-visual {
   position: relative;
   margin: 16px -6px 18px; min-height: 168px; border-radius: 18px;

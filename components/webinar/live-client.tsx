@@ -6,10 +6,19 @@ import Link from "next/link";
 import { brand } from "@/config/app";
 import { Footer } from "@/components/layout/footer";
 import { FunnelHeader, FunnelLoading } from "@/components/layout/funnel-header";
+import { MarketingHeadline } from "@/components/layout/marketing-headline";
 import { Countdown } from "@/components/webinar/countdown";
 import type { PublicSession } from "@/types/funnel";
 
-export function LiveClient() {
+export function LiveClient({
+  heroTitle,
+  heroAccent,
+  webinarTitle,
+}: {
+  heroTitle: string;
+  heroAccent: string;
+  webinarTitle: string;
+}) {
   const [session, setSession] = useState<PublicSession | null>(null);
   const [allowed, setAllowed] = useState(false);
   const [joinUrl, setJoinUrl] = useState<string | null>(null);
@@ -55,8 +64,11 @@ export function LiveClient() {
           <div className="wrap live-layout">
             <div>
               <p className="eyebrow">Live masterclass</p>
-              <h1>The Trading Independence Masterclass</h1>
-              {session ? <p className="offer-lede">{session.displayDateTime}</p> : null}
+              <MarketingHeadline title={heroTitle} accent={heroAccent} />
+              <p className="offer-lede">
+                {webinarTitle}
+                {session ? ` · ${session.displayDateTime}` : ""}
+              </p>
               <article className="event-panel">
                 {session ? <Countdown session={session} /> : <p>The next masterclass date will appear here shortly.</p>}
               </article>

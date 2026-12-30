@@ -48,7 +48,7 @@ export async function syncRegistrationToCrm(input: {
       email: input.contact.email,
       name: input.contact.firstName,
       phone: input.contact.phone || undefined,
-      description: `Webinar registration · ${input.session.title} · ${input.session.scheduledStartAt}`,
+      description: `Webinar registration · Day Trading for Faith-Driven Individuals · ${input.session.scheduledStartAt}`,
       source: input.registration.utmSource || input.contact.originalSource || "webinar-funnel",
     });
     if (!result.ok) return { ok: false, provider: "close", skipped: result.skipped, error: result.error };

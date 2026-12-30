@@ -18,6 +18,7 @@ export default async function OrdersPage() {
             <th>Created</th>
             <th>Status</th>
             <th>Amount</th>
+            <th>Refunded</th>
             <th>Fulfillment</th>
           </tr>
         </thead>
@@ -27,6 +28,7 @@ export default async function OrdersPage() {
               <td>{row.created_at}</td>
               <td>{row.payment_status}</td>
               <td>${(Number(row.gross_amount) / 100).toFixed(2)}</td>
+              <td>${(Number(row.refunded_amount) / 100).toFixed(2)}</td>
               <td>{row.fulfillment_status}</td>
             </tr>
           ))}

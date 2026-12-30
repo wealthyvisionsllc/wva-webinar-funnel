@@ -33,9 +33,12 @@ export default async function AdminPage({
   ]);
 
   const rows = registrations || [];
-  const paid = (orders || []).filter((order) => order.payment_status === "paid");
-  const gross = paid.reduce((sum, order) => sum + Number(order.gross_amount || 0), 0);
-  const refunds = paid.reduce((sum, order) => sum + Number(order.refunded_amount || 0), 0);
+  const charged = (orders || []).filter((order) =>
+    ["paid", "partially_refunded", "refunded"].includes(order.payment_status),
+  );
+  const paid = charged.filter((order) => order.payment_status !== "refunded");
+  const gross = charged.reduce((sum, order) => sum + Number(order.gross_amount || 0), 0);
+  const refunds = charged.reduce((sum, order) => sum + Number(order.refunded_amount || 0), 0);
   const offerViews = (events || []).filter((event) => event.event_name === "special_offer_viewed").length;
   const attended = rows.filter((row) => row.attendance_status === "attended").length;
   const conversion = rows.length ? ((paid.length / rows.length) * 100).toFixed(1) : "0.0";

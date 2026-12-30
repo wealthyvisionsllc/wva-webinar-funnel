@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import Link from "next/link";
 import type { PublicSession } from "@/types/funnel";
 import { useUpcomingSession } from "@/components/webinar/session-context";
 
@@ -42,6 +43,17 @@ export function Countdown({
 
   if (!session) {
     return variant === "inline" ? null : <p>The next masterclass date will appear here shortly.</p>;
+  }
+
+  if (session.status === "canceled") {
+    return (
+      <div>
+        <p className="eyebrow">Session canceled</p>
+        <p>
+          This session will not take place. <Link href="/">Reserve a seat for the next one</Link>.
+        </p>
+      </div>
+    );
   }
 
   if (session.isLive) {

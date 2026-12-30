@@ -1,11 +1,8 @@
-import { getRegistrationToken } from "@/lib/auth/registration";
-import { getRegistrationByToken } from "@/lib/db/repo";
+import { getCurrentRegistration } from "@/lib/auth/registration";
 import { icsFile } from "@/lib/calendar";
 
 export async function GET() {
-  const token = await getRegistrationToken();
-  if (!token) return new Response("Registration required.", { status: 401 });
-  const record = await getRegistrationByToken(token);
+  const record = await getCurrentRegistration();
   if (!record) return new Response("Registration required.", { status: 401 });
   return new Response(icsFile(record.session), {
     headers: {

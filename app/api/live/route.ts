@@ -1,16 +1,11 @@
-import { getRegistrationToken } from "@/lib/auth/registration";
-import { getPublicUpcoming, getRegistrationByToken } from "@/lib/db/repo";
+import { getCurrentRegistration } from "@/lib/auth/registration";
+import { getPublicUpcoming } from "@/lib/db/repo";
 import { toPublicSession } from "@/lib/webinar/schedule";
 
 export async function GET() {
-  const token = await getRegistrationToken();
-  const upcoming = await getPublicUpcoming();
-  if (!token) {
-    return Response.json({ session: upcoming, joinUrl: null, registered: false });
-  }
-  const record = await getRegistrationByToken(token);
+  const record = await getCurrentRegistration();
   if (!record) {
-    return Response.json({ session: upcoming, joinUrl: null, registered: false });
+    return Response.json({ session: await getPublicUpcoming(), joinUrl: null, registered: false });
   }
   const session = toPublicSession(record.session);
   const joinUrl =

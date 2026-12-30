@@ -1,12 +1,10 @@
-import { getRegistrationToken } from "@/lib/auth/registration";
-import { getRegistrationByToken, hitRateLimit, updateRegistration } from "@/lib/db/repo";
+import { getCurrentRegistration } from "@/lib/auth/registration";
+import { hitRateLimit, updateRegistration } from "@/lib/db/repo";
 import { confirmationEmail, sendEmail } from "@/lib/integrations/email";
 import { siteUrl } from "@/lib/env";
 
 export async function POST(request: Request) {
-  const token = await getRegistrationToken();
-  if (!token) return Response.json({ error: "Registration required." }, { status: 401 });
-  const record = await getRegistrationByToken(token);
+  const record = await getCurrentRegistration();
   if (!record) return Response.json({ error: "Registration required." }, { status: 401 });
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -16,10 +14,18 @@ export async function POST(request: Request) {
   }
 
   const email = confirmationEmail(record.contact, record.session, `${siteUrl()}/live`);
-  const result = await sendEmail({ to: record.contact.email, subject: email.subject, text: email.text });
-  await updateRegistration(record.registration.id, {
-    confirmation_email_status: result.ok ? (result.skipped ? "queued" : "sent") : "failed",
+  const result = await sendEmail({
+    to: record.contact.email,
+    firstName: record.contact.firstName,
+    subject: email.subject,
+    text: email.text,
   });
-  if (!result.ok) return Response.json({ error: "The confirmation email could not be sent." }, { status: 502 });
-  return Response.json({ ok: true, status: result.skipped ? "queued" : "sent" });
+  await updateRegistration(record.registration.id, {
+    confirmation_email_status: result.status,
+  });
+  if (result.status === "pending") {
+    return Response.json({ error: "Confirmation emails are not available yet. Your seat is saved." }, { status: 503 });
+  }
+  if (result.status === "failed") return Response.json({ error: "The confirmation email could not be sent." }, { status: 502 });
+  return Response.json({ ok: true, status: result.status });
 }

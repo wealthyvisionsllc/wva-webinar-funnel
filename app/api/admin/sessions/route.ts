@@ -12,7 +12,7 @@ import { parseDateTimeLocal } from "@/lib/webinar/timezone";
 import { webinarDefaults } from "@/config/app";
 
 const schema = z.object({
-  action: z.enum(["cancel", "update", "create", "status"]),
+  action: z.enum(["cancel", "restore", "update", "create", "status"]),
   id: z.string().uuid().optional(),
   title: z.string().min(3).max(120).optional(),
   startLocal: z.string().optional(),
@@ -59,6 +59,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, session });
   }
 
+  if (input.action === "restore") {
+    if (current.overrideKind !== "canceled") {
+      return NextResponse.json({ error: "Only a canceled session can be restored." }, { status: 409 });
+    }
+    const session = await updateSession(current.id, {
+      status: "registration_open",
+      override_kind: current.slug.startsWith("special-") ? "special" : "rescheduled",
+    });
+    await rescheduleSessionCommunications(session, { restore: true });
+    return NextResponse.json({ ok: true, session });
+  }
+
   if (input.action === "status") {
     if (!input.status) return NextResponse.json({ error: "Status is required." }, { status: 400 });
     const session = await updateSession(current.id, { status: input.status });
@@ -77,12 +89,19 @@ export async function POST(request: Request) {
     };
   }
   if (input.startLocal) {
+    if (current.overrideKind === "canceled") {
+      return NextResponse.json({ error: "Restore this session before rescheduling it." }, { status: 409 });
+    }
     if (!input.confirm) {
       return NextResponse.json({ error: "Rescheduling a session requires confirmation." }, { status: 400 });
     }
     const start = parseDateTimeLocal(input.startLocal);
     patch.scheduled_start_at = start.toISOString();
     patch.override_kind = current.overrideKind === "special" ? "special" : "rescheduled";
+    if (typeof input.cutoffMinutes !== "number" && current.registrationClosesAt) {
+      const shift = start.getTime() - new Date(current.scheduledStartAt).getTime();
+      patch.registration_closes_at = new Date(new Date(current.registrationClosesAt).getTime() + shift).toISOString();
+    }
     if (typeof input.cutoffMinutes === "number") {
       patch.registration_closes_at = new Date(start.getTime() - input.cutoffMinutes * 60_000).toISOString();
     }

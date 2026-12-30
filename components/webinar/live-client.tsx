@@ -82,7 +82,7 @@ export function LiveClient({
                 {allowed && session?.isLive && !joinUrl ? (
                   <p>The session is live. Join details will appear here shortly.</p>
                 ) : null}
-                {allowed && session && !session.isLive ? <p>Your seat is reserved. Come back at start time.</p> : null}
+                {allowed && session && !session.isLive && session.status !== "canceled" ? <p>Your seat is reserved. Come back at start time.</p> : null}
                 {!allowed ? (
                   <Link href="/" className="cta">
                     Reserve My Free Seat

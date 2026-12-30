@@ -20,16 +20,32 @@ Manage email preferences: ${siteUrl()}/privacy`,
   };
 }
 
-export async function sendEmail(input: { to: string; subject: string; text: string }) {
+export type EmailResult = {
+  /** "pending" means no message went out. Never report "sent" without a delivery call. */
+  status: "sent" | "pending" | "failed";
+  provider: string;
+  error?: string;
+};
+
+/**
+ * No transactional provider is connected yet, so this never delivers a message.
+ * With live email on it adds the contact to ActiveCampaign and nothing more.
+ */
+export async function sendEmail(input: {
+  to: string;
+  firstName?: string;
+  subject: string;
+  text: string;
+}): Promise<EmailResult> {
   if (!allowLiveEmail()) {
     console.info("[dev-email]", { to: input.to, subject: input.subject });
-    return { ok: true, provider: "development-log", skipped: true };
+    return { status: "pending", provider: "development-log" };
   }
 
   const base = process.env.ACTIVECAMPAIGN_URL;
   const key = process.env.ACTIVECAMPAIGN_API_KEY;
   if (!base || !key) {
-    return { ok: false, provider: "none", error: "Email provider is not configured" };
+    return { status: "failed", provider: "none", error: "Email provider is not configured" };
   }
 
   const api = `${new URL(base).origin}/api/3`;
@@ -37,8 +53,8 @@ export async function sendEmail(input: { to: string; subject: string; text: stri
   const sync = await fetch(`${api}/contact/sync`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ contact: { email: input.to } }),
+    body: JSON.stringify({ contact: { email: input.to, firstName: input.firstName } }),
   });
-  if (!sync.ok) return { ok: false, provider: "activecampaign", error: `Contact sync failed (${sync.status})` };
-  return { ok: true, provider: "activecampaign" };
+  if (!sync.ok) return { status: "failed", provider: "activecampaign", error: `Contact sync failed (${sync.status})` };
+  return { status: "pending", provider: "activecampaign" };
 }

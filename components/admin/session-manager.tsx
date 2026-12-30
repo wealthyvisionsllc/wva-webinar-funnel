@@ -151,6 +151,11 @@ function SessionCard({
         <button className="ghost" type="button" onClick={() => void onSend({ action: "status", id: session.id, status: "completed" })}>
           Mark completed
         </button>
+        {session.overrideKind === "canceled" ? (
+          <button className="ghost" type="button" onClick={() => void onSend({ action: "restore", id: session.id })}>
+            Restore session
+          </button>
+        ) : null}
         <button
           className="ghost"
           type="button"

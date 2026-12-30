@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { consent } from "@/config/app";
+import { trackLead } from "@/lib/analytics/pixels";
 import { registrationSchema, type RegistrationInput } from "@/lib/validation";
 
 export function RegistrationForm() {
@@ -47,6 +48,7 @@ export function RegistrationForm() {
       setServerError(data.error || "Registration could not be saved.");
       return;
     }
+    trackLead();
     router.push(data.redirect || "/special-offer");
   }
 

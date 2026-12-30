@@ -1,11 +1,13 @@
 import { getAdminDb } from "@/lib/db/client";
-import { markOrderPaid, recordEvent } from "@/lib/db/repo";
+import { applyRefund, markOrderPaid, recordEvent } from "@/lib/db/repo";
 import { paymentBelongsToOffer, verifyWhopWebhook } from "@/lib/integrations/payments";
+import { parseRefund, type RefundData } from "@/lib/integrations/whop-events";
 
 type PaymentData = {
   id?: string;
   variant_id?: string | null;
   plan_id?: string | null;
+  plan?: { id?: string } | null;
   customer_email?: string | null;
   metadata?: {
     orderId?: string;
@@ -35,7 +37,7 @@ export async function POST(request: Request) {
   const payload = JSON.parse(raw) as {
     id?: string;
     type?: string;
-    data?: PaymentData;
+    data?: PaymentData & RefundData;
   };
   const eventId = request.headers.get("webhook-id") || payload.id || payload.data?.id;
   if (!eventId) return Response.json({ error: "Missing event id." }, { status: 400 });
@@ -78,9 +80,15 @@ export async function POST(request: Request) {
       });
       await recordEvent({
         eventName: "course_purchase_completed",
-        eventId: `purchase_${providerOrderId}`,
+        eventId: `purchase_${order.id}`,
         contactId: order.contactId,
       });
+    }
+    if ((payload.type === "refund.created" || payload.type === "refund.updated") && payload.data) {
+      const refund = parseRefund(payload.data);
+      // Without a payment there is nothing to match, and a retry would not add one.
+      if (!refund) console.error("whop_refund_unmatched", { eventId });
+      else if (refund.succeeded) await applyRefund("whop", refund);
     }
     await db
       .from("integration_events")

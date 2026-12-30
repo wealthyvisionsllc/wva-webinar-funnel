@@ -1,6 +1,7 @@
 import { offer, reminderOffsetsMinutes, webinarDefaults } from "@/config/app";
 import { getAdminDb } from "@/lib/db/client";
 import { mapContact, mapEntitlement, mapOrder, mapRegistration, mapSession } from "@/lib/db/mappers";
+import { parseRefund, refundAgainstOrder } from "@/lib/integrations/whop-events";
 import { hashToken, randomToken } from "@/lib/security/crypto";
 import {
   defaultSchedule,
@@ -26,38 +27,24 @@ function nowIso() {
 
 export async function ensureUpcomingSessions(now = new Date()) {
   const db = getAdminDb();
-  const starts = nextWeeklyStarts(now, webinarDefaults.generateAhead);
-  const { data: existing } = await db
-    .from("webinar_sessions")
-    .select("*")
-    .gte("scheduled_start_at", new Date(now.getTime() - 7 * 24 * 60 * 60_000).toISOString());
-  const sessions = (existing || []).map((row) => mapSession(row));
-
-  for (const start of starts) {
-    const iso = start.toISOString();
-    const already = sessions.find(
-      (session) =>
-        session.overrideKind === "none" &&
-        Math.abs(new Date(session.scheduledStartAt).getTime() - start.getTime()) < 60_000,
-    );
-    if (already) continue;
-    const slug = slugForStart(start);
-    await db.from("webinar_sessions").upsert(
-      {
-        title: webinarDefaults.title,
-        slug,
-        scheduled_start_at: iso,
-        timezone: webinarDefaults.timezone,
-        duration_minutes: webinarDefaults.durationMinutes,
-        registration_closes_at: new Date(
-          start.getTime() - defaultSchedule.registrationCutoffMinutes * 60_000,
-        ).toISOString(),
-        status: "registration_open",
-        override_kind: "none",
-      },
-      { onConflict: "slug" },
-    );
-  }
+  // Match on slug, which never changes, so a canceled or rescheduled week stays
+  // that way. ignoreDuplicates keeps concurrent requests from overwriting rows.
+  const { error: insertError } = await db.from("webinar_sessions").upsert(
+    nextWeeklyStarts(now, webinarDefaults.generateAhead).map((start) => ({
+      title: webinarDefaults.title,
+      slug: slugForStart(start),
+      scheduled_start_at: start.toISOString(),
+      timezone: webinarDefaults.timezone,
+      duration_minutes: webinarDefaults.durationMinutes,
+      registration_closes_at: new Date(
+        start.getTime() - defaultSchedule.registrationCutoffMinutes * 60_000,
+      ).toISOString(),
+      status: "registration_open",
+      override_kind: "none",
+    })),
+    { onConflict: "slug", ignoreDuplicates: true },
+  );
+  if (insertError) throw insertError;
 
   const { data } = await db.from("webinar_sessions").select("*").order("scheduled_start_at", { ascending: true });
   return (data || []).map((row) => mapSession(row));
@@ -162,27 +149,14 @@ export async function registerForSession(input: {
     .eq("webinar_session_id", input.session.id)
     .maybeSingle();
 
-  const token = randomToken();
-  if (existing) {
-    const { data, error } = await db
-      .from("webinar_registrations")
-      .update({
-        confirmation_token_hash: hashToken(token),
-        updated_at: nowIso(),
-      })
-      .eq("id", existing.id)
-      .select("*")
-      .single();
-    if (error) throw error;
-    return { registration: mapRegistration(data), token, duplicate: true };
-  }
+  if (existing) return { registration: mapRegistration(existing), duplicate: true };
 
   const { data, error } = await db
     .from("webinar_registrations")
     .insert({
       contact_id: input.contact.id,
       webinar_session_id: input.session.id,
-      confirmation_token_hash: hashToken(token),
+      confirmation_token_hash: hashToken(randomToken()),
       utm_source: input.attribution.utmSource || null,
       utm_medium: input.attribution.utmMedium || null,
       utm_campaign: input.attribution.utmCampaign || null,
@@ -195,16 +169,17 @@ export async function registerForSession(input: {
     .select("*")
     .single();
   if (error) throw error;
-  return { registration: mapRegistration(data), token, duplicate: false };
+  return { registration: mapRegistration(data), duplicate: false };
 }
 
-export async function getRegistrationByToken(token: string) {
+export type RegistrationLookup = { id: string } | { token: string };
+
+export async function getRegistrationRecord(lookup: RegistrationLookup) {
   const db = getAdminDb();
-  const { data, error } = await db
-    .from("webinar_registrations")
-    .select("*")
-    .eq("confirmation_token_hash", hashToken(token))
-    .maybeSingle();
+  const query = db.from("webinar_registrations").select("*");
+  const { data, error } = await (
+    "id" in lookup ? query.eq("id", lookup.id) : query.eq("confirmation_token_hash", hashToken(lookup.token))
+  ).maybeSingle();
   if (error) throw error;
   if (!data) return null;
   const registration = mapRegistration(data);
@@ -304,6 +279,13 @@ export async function scheduleReminders(registration: WebinarRegistration, sessi
   });
 }
 
+/** A partial refund does not take the product away. */
+const ownedStatuses = ["paid", "partially_refunded"] as const;
+
+function isOwned(order: Order) {
+  return (ownedStatuses as readonly string[]).includes(order.paymentStatus);
+}
+
 export async function getEntitlement(contactId: string, productId = offer.productId) {
   const db = getAdminDb();
   const { data } = await db
@@ -340,11 +322,26 @@ export async function getPaidOrder(contactId: string, productId = offer.productI
     .select("*")
     .eq("contact_id", contactId)
     .eq("product_id", productId)
-    .eq("payment_status", "paid")
+    .in("payment_status", [...ownedStatuses])
     .order("paid_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   return data ? mapOrder(data) : null;
+}
+
+/** True when one of the given checkouts was paid for by this contact and not fully refunded. */
+export async function ownsPaidOrder(contactId: string, orderIds: string[]) {
+  if (!orderIds.length) return false;
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("orders")
+    .select("id")
+    .eq("contact_id", contactId)
+    .in("id", orderIds)
+    .in("payment_status", [...ownedStatuses])
+    .limit(1);
+  if (error) throw error;
+  return Boolean(data?.length);
 }
 
 export async function createPendingOrder(input: {
@@ -371,87 +368,145 @@ export async function createPendingOrder(input: {
   return mapOrder(data);
 }
 
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function getOrderByProviderId(provider: string, providerOrderId: string) {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .eq("payment_provider", provider)
+    .eq("provider_order_id", providerOrderId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapOrder(data) : null;
+}
+
+async function getLatestPendingOrder(contactId: string) {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .eq("contact_id", contactId)
+    .eq("product_id", offer.productId)
+    .eq("payment_status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapOrder(data) : null;
+}
+
+async function setEntitlement(contactId: string, patch: Record<string, unknown>) {
+  const db = getAdminDb();
+  const { error } = await db
+    .from("product_entitlements")
+    .upsert({ contact_id: contactId, product_id: offer.productId, ...patch }, { onConflict: "contact_id,product_id" });
+  if (error) throw error;
+}
+
+/**
+ * Safe to call more than once per purchase: Whop reports the same sale as both a
+ * payment (pay_) and a membership (mem_), in either order.
+ */
 export async function markOrderPaid(input: {
   provider: string;
   providerOrderId: string;
   orderId?: string;
   contactId?: string;
   email?: string;
-  registrationId?: string;
 }) {
   const db = getAdminDb();
-  const { data: existing } = await db
-    .from("orders")
-    .select("*")
-    .eq("payment_provider", input.provider)
-    .eq("provider_order_id", input.providerOrderId)
-    .maybeSingle();
-  if (existing?.payment_status === "paid") return mapOrder(existing);
-
-  let order = existing ? mapOrder(existing) : null;
-  if (!order && input.orderId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.orderId)) {
-    order = await getOrder(input.orderId);
-  }
-  if (!order && input.contactId) {
-    const { data } = await db
-      .from("orders")
-      .select("*")
-      .eq("contact_id", input.contactId)
-      .eq("product_id", offer.productId)
-      .eq("payment_status", "pending")
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    order = data ? mapOrder(data) : null;
-  }
-  if (!order && input.email) {
-    const contact = await getContactByEmail(input.email);
-    if (contact) {
-      const paid = await getPaidOrder(contact.id);
-      if (paid) return paid;
-      const { data } = await db
-        .from("orders")
-        .select("*")
-        .eq("contact_id", contact.id)
-        .eq("product_id", offer.productId)
-        .eq("payment_status", "pending")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      order = data ? mapOrder(data) : null;
-    }
+  let order = await getOrderByProviderId(input.provider, input.providerOrderId);
+  if (!order && input.orderId && uuidPattern.test(input.orderId)) order = await getOrder(input.orderId);
+  if (!order) {
+    const contactId = input.contactId || (input.email && (await getContactByEmail(input.email))?.id);
+    if (contactId) order = (await getPaidOrder(contactId)) || (await getLatestPendingOrder(contactId));
   }
   if (!order) throw new Error("Order not found");
 
-  const { data, error } = await db
-    .from("orders")
-    .update({
-      provider_order_id: input.providerOrderId,
-      payment_status: "paid",
-      fulfillment_status: "fulfilled",
-      paid_at: nowIso(),
-      updated_at: nowIso(),
-    })
-    .eq("id", order.id)
-    .select("*")
-    .single();
-  if (error) throw error;
+  if (order.paymentStatus === "pending" || order.paymentStatus === "failed") {
+    const { error } = await db
+      .from("orders")
+      .update({
+        provider_order_id: input.providerOrderId,
+        payment_status: "paid",
+        fulfillment_status: "fulfilled",
+        paid_at: nowIso(),
+        updated_at: nowIso(),
+      })
+      .eq("id", order.id)
+      .in("payment_status", ["pending", "failed"]);
+    if (error) throw error;
+    order = (await getOrder(order.id)) || order;
+  }
 
-  await db.from("product_entitlements").upsert(
-    {
-      contact_id: order.contactId,
-      product_id: offer.productId,
-      provider_entitlement_id: input.providerOrderId,
-      access_status: "active",
-      granted_at: nowIso(),
-    },
-    { onConflict: "contact_id,product_id" },
-  );
+  // Refunds refer to the payment, so its id wins over the membership's.
+  if (input.providerOrderId.startsWith("pay_") && !order.providerOrderId?.startsWith("pay_")) {
+    const { error } = await db
+      .from("orders")
+      .update({ provider_order_id: input.providerOrderId, updated_at: nowIso() })
+      .eq("id", order.id);
+    if (error) throw error;
+    order = { ...order, providerOrderId: input.providerOrderId };
+  }
 
+  // A late or repeated notice must not restore access after a full refund.
+  if (!isOwned(order)) return order;
+
+  await setEntitlement(order.contactId, {
+    provider_entitlement_id: order.providerOrderId,
+    access_status: "active",
+    granted_at: order.paidAt || nowIso(),
+    revoked_at: null,
+  });
   if (order.webinarRegistrationId) {
     await updateRegistration(order.webinarRegistrationId, { special_offer_status: "purchased" });
   }
-  return mapOrder(data);
+  return order;
+}
+
+/** Returns null when the refund is for something this funnel did not sell. */
+export async function applyRefund(provider: string, refund: NonNullable<ReturnType<typeof parseRefund>>) {
+  const db = getAdminDb();
+  let order = await getOrderByProviderId(provider, refund.paymentId);
+  if (!order && refund.orderId && uuidPattern.test(refund.orderId)) order = await getOrder(refund.orderId);
+  if (!order && refund.membershipId) order = await getOrderByProviderId(provider, refund.membershipId);
+  if (!order) return null;
+
+  // One event per refund, then total them, so repeated notices never double count.
+  await recordEvent({
+    eventName: "course_refunded",
+    eventId: `refund_${refund.refundId}`,
+    contactId: order.contactId,
+    webinarRegistrationId: order.webinarRegistrationId,
+    metadata: { orderId: order.id, amountMinor: refundAgainstOrder(refund, order.grossAmount) },
+  });
+  const { data: events, error: eventsError } = await db
+    .from("funnel_events")
+    .select("metadata")
+    .eq("event_name", "course_refunded")
+    .eq("metadata->>orderId", order.id);
+  if (eventsError) throw eventsError;
+  const total = (events || []).reduce((sum, event) => sum + Number(event.metadata?.amountMinor || 0), 0);
+  const refunded = Math.min(order.grossAmount, total);
+  const full = refunded >= order.grossAmount;
+
+  const { error } = await db
+    .from("orders")
+    .update({
+      refunded_amount: refunded,
+      payment_status: full ? "refunded" : "partially_refunded",
+      ...(full ? { fulfillment_status: "revoked" } : {}),
+      updated_at: nowIso(),
+    })
+    .eq("id", order.id);
+  if (error) throw error;
+
+  if (full && !(await getPaidOrder(order.contactId))) {
+    await setEntitlement(order.contactId, { access_status: "revoked", revoked_at: nowIso() });
+  }
+  return order.id;
 }
 
 export async function hitRateLimit(key: string, limit: number, windowMs: number) {
@@ -529,28 +584,41 @@ export async function cancelSessionCommunications(sessionId: string) {
     .eq("status", "pending");
 }
 
-export async function rescheduleSessionCommunications(session: WebinarSession) {
+export async function rescheduleSessionCommunications(session: WebinarSession, options: { restore?: boolean } = {}) {
   const db = getAdminDb();
-  const { data: registrations } = await db
+  const { data: registrations, error } = await db
     .from("webinar_registrations")
-    .select("id")
+    .select("id, contacts(email_marketing_consent)")
     .eq("webinar_session_id", session.id);
-  const ids = (registrations || []).map((row) => row.id);
-  if (!ids.length) return;
+  if (error) throw error;
+  const rows = registrations || [];
+  // Email reminders need consent. SMS rows only exist when consent was given.
+  const consented = rows.filter(
+    (row) => (row.contacts as unknown as { email_marketing_consent?: boolean } | null)?.email_marketing_consent,
+  );
+  const audiences = [
+    { channel: "email", ids: consented.map((row) => row.id) },
+    { channel: "sms", ids: rows.map((row) => row.id) },
+  ].filter((audience) => audience.ids.length);
+
   const start = new Date(session.scheduledStartAt).getTime();
   const now = Date.now();
   for (const item of reminderOffsetsMinutes) {
     const scheduled = start - item.minutesBefore * 60_000;
-    await db
-      .from("scheduled_communications")
-      .update({
-        scheduled_at: new Date(scheduled).toISOString(),
-        status: scheduled <= now ? "skipped" : "pending",
-        updated_at: nowIso(),
-      })
-      .in("webinar_registration_id", ids)
-      .eq("message_type", item.type)
-      .in("status", ["pending", "skipped"]);
+    for (const { channel, ids } of audiences) {
+      const { error: updateError } = await db
+        .from("scheduled_communications")
+        .update({
+          scheduled_at: new Date(scheduled).toISOString(),
+          status: scheduled <= now ? "skipped" : "pending",
+          updated_at: nowIso(),
+        })
+        .in("webinar_registration_id", ids)
+        .eq("channel", channel)
+        .eq("message_type", item.type)
+        .in("status", options.restore ? ["pending", "skipped", "canceled"] : ["pending", "skipped"]);
+      if (updateError) throw updateError;
+    }
   }
 }
 

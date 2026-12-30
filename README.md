@@ -56,10 +56,10 @@ Visit `/admin/login`. The password is `ADMIN_PASSWORD` in `.env.local`. Unauthen
 Adapters are included for:
 
 - Close or a generic CRM webhook
-- ActiveCampaign email
-- Whop checkout and signed webhooks
+- ActiveCampaign contact sync. No confirmation or reminder email is sent yet
+- Whop checkout and signed webhooks. Subscribe the webhook to `payment.succeeded`, `membership.activated`, `refund.created` and `refund.updated`
 - Configurable webinar access
-- Meta Pixel / GA4 placeholders
+- Meta Pixel and GA4 (page views and registrations), loaded when their IDs are set
 
 If a provider is not configured, the app logs or disables the action instead of inventing a live connection.
 
@@ -67,7 +67,9 @@ If a provider is not configured, the app logs or disables the action instead of 
 
 The masterclass defaults to every Sunday at 8:00 PM `America/New_York`. Sessions are generated automatically, stored in UTC, and displayed in Eastern Time. DST is handled with timezone-aware conversion.
 
-A Vercel cron hits `/api/cron/sessions` hourly. Protect it with `CRON_SECRET`.
+Canceling or rescheduling a session in `/admin/sessions` is permanent until you restore or move it again.
+
+A Vercel cron hits `/api/cron/sessions` once a day. Protect it with `CRON_SECRET`.
 
 ## Tests and build
 

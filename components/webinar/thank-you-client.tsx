@@ -68,6 +68,8 @@ export function ThankYouClient() {
 
   if (!data) return <FunnelLoading label="Loading your confirmation..." />;
 
+  const emailSent = data.confirmationEmailStatus === "sent";
+
   return (
     <>
       <FunnelHeader
@@ -144,23 +146,25 @@ export function ThankYouClient() {
                 <span className="thank-icon" aria-hidden>
                   <Mail size={20} />
                 </span>
-                <h3>Check your email</h3>
+                <h3>{emailSent ? "Check your email" : "Keep your link"}</h3>
                 <p>
-                  {data.confirmationEmailStatus === "sent" || data.confirmationEmailStatus === "queued"
+                  {emailSent
                     ? "Your confirmation is on the way."
-                    : "Need another copy?"}
+                    : "Your seat is saved. Add the event to your calendar so you have the link."}
                 </p>
-                <button
-                  type="button"
-                  className="ghost"
-                  onClick={async () => {
-                    const response = await fetch("/api/email/resend", { method: "POST" });
-                    const payload = await response.json();
-                    setResendMessage(response.ok ? "A confirmation email has been queued." : payload.error || "Unable to resend.");
-                  }}
-                >
-                  Resend confirmation
-                </button>
+                {emailSent ? (
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={async () => {
+                      const response = await fetch("/api/email/resend", { method: "POST" });
+                      const payload = await response.json();
+                      setResendMessage(response.ok ? "A confirmation email is on the way." : payload.error || "Unable to resend.");
+                    }}
+                  >
+                    Resend confirmation
+                  </button>
+                ) : null}
                 {resendMessage ? <p className="muted">{resendMessage}</p> : null}
               </article>
               <article className="thank-step panel">

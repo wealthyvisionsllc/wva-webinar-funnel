@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Geist, Inter } from "next/font/google";
 import "./globals.css";
 import { company } from "@/config/app";
 import { PageMotion } from "@/components/layout/page-motion";
+import { Tracking } from "@/components/layout/tracking";
 import { siteUrl } from "@/lib/env";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -37,6 +38,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         {children}
+        <Suspense fallback={null}>
+          <Tracking />
+        </Suspense>
       </body>
     </html>
   );

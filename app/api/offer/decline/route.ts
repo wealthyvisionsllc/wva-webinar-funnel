@@ -1,11 +1,12 @@
-import { getRegistrationToken } from "@/lib/auth/registration";
-import { getRegistrationByToken, recordEvent, updateRegistration } from "@/lib/db/repo";
+import { getCurrentRegistration } from "@/lib/auth/registration";
+import { recordEvent, updateRegistration } from "@/lib/db/repo";
 
 export async function POST() {
-  const token = await getRegistrationToken();
-  if (!token) return Response.json({ error: "Registration required." }, { status: 401 });
-  const record = await getRegistrationByToken(token);
+  const record = await getCurrentRegistration();
   if (!record) return Response.json({ error: "Registration required." }, { status: 401 });
+  if (record.registration.specialOfferStatus === "purchased") {
+    return Response.json({ ok: true, redirect: "/thank-you" });
+  }
   await updateRegistration(record.registration.id, { special_offer_status: "declined" });
   await recordEvent({
     eventName: "special_offer_declined",

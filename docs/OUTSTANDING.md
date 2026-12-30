@@ -8,7 +8,7 @@ These items must be confirmed before launch. The application is functional in de
 - Whop webhook secret
 - Course access / fulfillment URL
 - Webinar platform and per-session access configuration
-- Confirmation and reminder email provider credentials
+- Confirmation and reminder email: choose a provider and connect it. Nothing is delivered yet, and saved reminders have no sender
 - SMS provider credentials, if SMS reminders will be used
 - Close CRM API key or replacement CRM webhook
 - ActiveCampaign list and automation IDs

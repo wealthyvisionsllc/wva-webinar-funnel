@@ -215,6 +215,7 @@ export function checkoutCancelUrl() {
 export function paymentBelongsToOffer(data: {
   variant_id?: string | null;
   plan_id?: string | null;
+  plan?: { id?: string } | null;
   metadata?: Record<string, unknown> | null;
   line_items?: Array<{ variant_id?: string | null }> | null;
 }) {
@@ -222,7 +223,7 @@ export function paymentBelongsToOffer(data: {
   const metadata = data.metadata || {};
   if (typeof metadata.orderId === "string" || typeof metadata.order_id === "string") return true;
   if (!planId) return true;
-  const ids = [data.variant_id, data.plan_id, ...(data.line_items || []).map((item) => item.variant_id)];
+  const ids = [data.variant_id, data.plan_id, data.plan?.id, ...(data.line_items || []).map((item) => item.variant_id)];
   return ids.includes(planId);
 }
 

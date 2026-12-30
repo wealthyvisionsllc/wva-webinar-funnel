@@ -9,6 +9,7 @@ export const trackingEvents = [
   "special_offer_checkout_clicked",
   "checkout_initiated",
   "course_purchase_completed",
+  "course_refunded",
   "special_offer_declined",
   "checkout_abandoned",
   "thank_you_page_viewed",

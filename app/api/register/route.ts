@@ -60,7 +60,7 @@ export async function POST(request: Request) {
       attribution: parsed.data.attribution || {},
     });
 
-    const { registration, token, duplicate } = await registerForSession({
+    const { registration, duplicate } = await registerForSession({
       contact,
       session,
       attribution: parsed.data.attribution || {},
@@ -74,9 +74,9 @@ export async function POST(request: Request) {
     );
 
     const email = confirmationEmail(contact, session, `${siteUrl()}/live`);
-    const emailResult = await sendEmail({ to: contact.email, subject: email.subject, text: email.text });
+    const emailResult = await sendEmail({ to: contact.email, firstName: contact.firstName, subject: email.subject, text: email.text });
     await updateRegistration(registration.id, {
-      confirmation_email_status: emailResult.ok ? (emailResult.skipped ? "queued" : "sent") : "failed",
+      confirmation_email_status: emailResult.status,
     });
 
     await syncRegistrationToCrm({ contact, registration, session });
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
       metadata: { duplicate, sessionId: session.id },
     });
 
-    await setRegistrationCookie(token);
+    await setRegistrationCookie(registration.id);
     return NextResponse.json({
       ok: true,
       redirect: "/special-offer",

@@ -1,6 +1,8 @@
+import { connection } from "next/server";
 import { listSessions } from "@/lib/db/repo";
 
 export async function GET() {
+  await connection();
   const sessions = await listSessions();
   const replay = [...sessions]
     .reverse()

@@ -13,7 +13,14 @@ export function siteUrl() {
 }
 
 export function hasSupabase() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return Boolean(
+    (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL) &&
+      (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY),
+  );
+}
+
+export function allowLiveCrm() {
+  return process.env.ALLOW_LIVE_CRM !== "false";
 }
 
 export function allowLivePayments() {
@@ -21,7 +28,7 @@ export function allowLivePayments() {
 }
 
 export function allowLiveEmail() {
-  return process.env.ALLOW_LIVE_EMAIL === "true";
+  return false;
 }
 
 export function cronSecret() {

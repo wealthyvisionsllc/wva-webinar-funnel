@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import pg from "pg";
 
@@ -9,7 +9,8 @@ if (!raw) {
 }
 
 const connectionString = raw.replace(/[?&]sslmode=[^&]*/g, "").replace(/\?$/, "");
-const sql = await readFile(resolve("supabase/migrations/001_init.sql"), "utf8");
+const dir = resolve("supabase/migrations");
+const files = (await readdir(dir)).filter((name) => name.endsWith(".sql")).sort();
 const client = new pg.Client({
   connectionString,
   ssl: { rejectUnauthorized: false },
@@ -17,8 +18,11 @@ const client = new pg.Client({
 
 await client.connect();
 try {
-  await client.query(sql);
-  console.log("Migration applied.");
+  for (const file of files) {
+    const sql = await readFile(resolve(dir, file), "utf8");
+    await client.query(sql);
+    console.log(`Applied ${file}`);
+  }
 } finally {
   await client.end();
 }

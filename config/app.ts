@@ -27,7 +27,7 @@ export const brand = {
 } as const;
 
 export const webinarDefaults = {
-  title: "The Trading Independence Masterclass",
+  title: "Day Trading for Faith-Driven Individuals",
   subtitle: "A structured, faith-centered approach for adults with real responsibilities.",
   weekday: 0,
   hour: 20,
@@ -41,12 +41,15 @@ export const webinarDefaults = {
 
 export const offer = {
   productId: "wva-ice-method-playbook",
+  whopProductId: "prod_q0vQ3puqE9gm8",
   name: "ICE Method Trading Playbook",
   priceMinor: 2700,
   currency: "USD",
+  checkoutPlanId: "plan_JVQcto4rvr9Z5",
   checkoutUrl: "https://whop.com/checkout/plan_JVQcto4rvr9Z5",
+  accessUrl: "https://whop.com/wealthy-visions-trading/ice-method-trading-playbook/",
   communityUrl: "https://whop.com/wealthy-visions-academy/free-community1/",
-  applyUrl: "https://go.wealthyvisions.com/apply",
+  applyUrl: "https://go.wealthyvisions.com/apply?utm_source=webinar&utm_medium=web&utm_campaign=sunday-masterclass",
 } as const;
 
 export const consent = {

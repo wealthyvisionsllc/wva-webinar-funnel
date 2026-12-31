@@ -56,7 +56,7 @@ Visit `/admin/login`. The password is `ADMIN_PASSWORD` in `.env.local`. Unauthen
 Adapters are included for:
 
 - Close or a generic CRM webhook
-- ActiveCampaign contact sync. No confirmation or reminder email is sent yet
+- ActiveCampaign, which owns confirmation and reminder email. See `docs/AC_AUTOMATIONS.md`
 - Whop checkout and signed webhooks. Subscribe the webhook to `payment.succeeded`, `membership.activated`, `refund.created` and `refund.updated`
 - Configurable webinar access
 - Meta Pixel and GA4 (page views and registrations), loaded when their IDs are set

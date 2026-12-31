@@ -41,6 +41,8 @@ export async function ensureUpcomingSessions(now = new Date()) {
       ).toISOString(),
       status: "registration_open",
       override_kind: "none",
+      zoom_meeting_id: process.env.ZOOM_MEETING_ID ? String(process.env.ZOOM_MEETING_ID).replace(/\s+/g, "") : null,
+      offer_at_minutes: Number(process.env.WEBINAR_OFFER_AT_MINUTES || "0") || null,
     })),
     { onConflict: "slug", ignoreDuplicates: true },
   );
@@ -581,7 +583,7 @@ export async function cancelSessionCommunications(sessionId: string) {
     .from("scheduled_communications")
     .update({ status: "canceled", updated_at: nowIso() })
     .in("webinar_registration_id", ids)
-    .eq("status", "pending");
+    .in("status", ["pending", "queued"]);
 }
 
 export async function rescheduleSessionCommunications(session: WebinarSession, options: { restore?: boolean } = {}) {
@@ -616,10 +618,148 @@ export async function rescheduleSessionCommunications(session: WebinarSession, o
         .in("webinar_registration_id", ids)
         .eq("channel", channel)
         .eq("message_type", item.type)
-        .in("status", options.restore ? ["pending", "skipped", "canceled"] : ["pending", "skipped"]);
+        .in("status", options.restore ? ["pending", "queued", "skipped", "canceled"] : ["pending", "queued", "skipped"]);
       if (updateError) throw updateError;
     }
   }
+}
+
+export async function listDueCommunications(limit = 50) {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("scheduled_communications")
+    .select("*")
+    .in("status", ["pending", "queued"])
+    .lte("scheduled_at", nowIso())
+    .order("scheduled_at", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function updateCommunication(id: string, patch: Record<string, unknown>) {
+  const db = getAdminDb();
+  const { error } = await db
+    .from("scheduled_communications")
+    .update({ ...patch, updated_at: nowIso() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function getContactById(id: string) {
+  const db = getAdminDb();
+  const { data, error } = await db.from("contacts").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? mapContact(data) : null;
+}
+
+export async function getRegistrationById(id: string) {
+  const db = getAdminDb();
+  const { data, error } = await db.from("webinar_registrations").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? mapRegistration(data) : null;
+}
+
+export async function findRegistrationForZoom(input: { email?: string | null; registrantId?: string | null; sessionId?: string | null }) {
+  const db = getAdminDb();
+  if (input.registrantId) {
+    // Zoom reuses a registrant ID across the weeks of a recurring meeting.
+    let query = db.from("webinar_registrations").select("*").eq("zoom_registrant_id", input.registrantId);
+    if (input.sessionId) query = query.eq("webinar_session_id", input.sessionId);
+    const { data } = await query.order("registered_at", { ascending: false }).limit(1).maybeSingle();
+    if (data) return mapRegistration(data);
+  }
+  if (input.email) {
+    const contact = await getContactByEmail(input.email);
+    if (!contact) return null;
+    let query = db.from("webinar_registrations").select("*").eq("contact_id", contact.id);
+    if (input.sessionId) query = query.eq("webinar_session_id", input.sessionId);
+    const { data } = await query.order("registered_at", { ascending: false }).limit(1).maybeSingle();
+    return data ? mapRegistration(data) : null;
+  }
+  return null;
+}
+
+export async function recordAttendanceInterval(input: {
+  registrationId: string;
+  sessionId: string;
+  joinAt: string;
+  leaveAt?: string | null;
+  sourceEventId: string;
+}) {
+  const db = getAdminDb();
+  const { error } = await db.from("attendance_intervals").upsert(
+    {
+      webinar_registration_id: input.registrationId,
+      webinar_session_id: input.sessionId,
+      join_at: input.joinAt,
+      leave_at: input.leaveAt || null,
+      source_event_id: input.sourceEventId,
+    },
+    { onConflict: "webinar_registration_id,source_event_id" },
+  );
+  if (error && error.code !== "23505") throw error;
+}
+
+export async function closeOpenAttendanceInterval(registrationId: string, leaveAt: string) {
+  const db = getAdminDb();
+  const { data } = await db
+    .from("attendance_intervals")
+    .select("*")
+    .eq("webinar_registration_id", registrationId)
+    .is("leave_at", null)
+    .order("join_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return;
+  await db.from("attendance_intervals").update({ leave_at: leaveAt }).eq("id", data.id);
+}
+
+export async function listAttendanceIntervals(registrationId: string) {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("attendance_intervals")
+    .select("*")
+    .eq("webinar_registration_id", registrationId)
+    .order("join_at", { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function listRegistrationsForSession(sessionId: string) {
+  const db = getAdminDb();
+  const { data, error } = await db.from("webinar_registrations").select("*").eq("webinar_session_id", sessionId);
+  if (error) throw error;
+  return (data || []).map((row) => mapRegistration(row));
+}
+
+export async function findSessionByZoom(input: { meetingId?: string | null; occurrenceId?: string | null; startIso?: string | null }) {
+  const db = getAdminDb();
+  if (input.occurrenceId) {
+    const { data } = await db.from("webinar_sessions").select("*").eq("zoom_occurrence_id", input.occurrenceId).maybeSingle();
+    if (data) return mapSession(data);
+  }
+  // Every week shares one meeting ID and Zoom reports when the host really
+  // started, so take the closest session in time and never one from another week.
+  const { data, error } = await db.from("webinar_sessions").select("*").neq("status", "canceled");
+  if (error) throw error;
+  const at = input.startIso ? Date.parse(input.startIso) : Date.now();
+  const meetingId = input.meetingId ? String(input.meetingId).replace(/\s+/g, "") : null;
+  const distance = (session: WebinarSession) => Math.abs(new Date(session.scheduledStartAt).getTime() - at);
+  const [closest] = (data || [])
+    .map((row) => mapSession(row))
+    .filter((session) => !session.zoomMeetingId || !meetingId || session.zoomMeetingId === meetingId)
+    .sort((left, right) => distance(left) - distance(right));
+  return closest && distance(closest) <= 12 * 60 * 60_000 ? closest : null;
+}
+
+export async function updateContact(id: string, patch: Record<string, unknown>) {
+  const db = getAdminDb();
+  const { error } = await db
+    .from("contacts")
+    .update({ ...patch, updated_at: nowIso() })
+    .eq("id", id);
+  if (error) throw error;
 }
 
 export type { Order, ProductEntitlement };

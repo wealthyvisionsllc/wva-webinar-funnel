@@ -71,7 +71,7 @@ export function SpecialOfferClient() {
 
   if (!session) return <FunnelLoading label="Confirming your registration..." />;
 
-  const price = ((session.coursePriceMinor ?? offer.priceMinor) / 100).toFixed(0);
+  const price = (offer.priceMinor / 100).toFixed(0);
   const curriculum = session.curriculum?.length ? session.curriculum : specialOffer.curriculum;
   const buyLabel = busy ? "Preparing checkout..." : specialOffer.buy;
 

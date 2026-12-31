@@ -20,7 +20,7 @@ export async function GET() {
     session: toPublicSession(record.session),
     confirmationEmailStatus: record.registration.confirmationEmailStatus,
     purchased,
-    courseAccessUrl: purchased ? content.courseAccessUrl || process.env.COURSE_ACCESS_URL || null : null,
+    courseAccessUrl: purchased ? content.courseAccessUrl : null,
     communityUrl: content.communityUrl,
     confirmationVideoUrl: content.confirmationVideoUrl,
     specialOfferVideoUrl: content.specialOfferVideoUrl,

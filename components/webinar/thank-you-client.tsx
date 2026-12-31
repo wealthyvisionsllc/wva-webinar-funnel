@@ -68,7 +68,7 @@ export function ThankYouClient() {
 
   if (!data) return <FunnelLoading label="Loading your confirmation..." />;
 
-  const emailSent = data.confirmationEmailStatus === "sent";
+  const emailSent = ["sent", "queued"].includes(data.confirmationEmailStatus);
 
   return (
     <>
@@ -87,7 +87,7 @@ export function ThankYouClient() {
             ) : (
               <p className="offer-confirm">Registration confirmed</p>
             )}
-            <h1>{data.purchased ? "You're registered. Course access is ready." : "You're registered."}</h1>
+            <h1>{data.purchased ? "You're registered. Playbook access is ready." : "You're registered."}</h1>
             <p className="offer-lede">
               {data.firstName ? `${data.firstName}, your seat is saved.` : "Your seat is saved."} Come Sunday ready to build a process.
             </p>
@@ -99,7 +99,7 @@ export function ThankYouClient() {
             <article className="event-panel">
               <div>
                 <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
-                <h2>The Trading Independence Masterclass</h2>
+                <h2>Day Trading for Faith-Driven Individuals</h2>
                 <p>{data.session.displayDateTime}</p>
               </div>
               <Countdown session={data.session} />

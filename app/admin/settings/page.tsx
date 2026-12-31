@@ -14,7 +14,8 @@ export default async function SettingsPage() {
         <p>Duration: {webinarDefaults.durationMinutes} minutes</p>
         <p>Course price: ${(offer.priceMinor / 100).toFixed(2)}</p>
         <p>Live payments: {process.env.ALLOW_LIVE_PAYMENTS === "true" ? "enabled" : "disabled"}</p>
-        <p>Live email: {process.env.ALLOW_LIVE_EMAIL === "true" ? "enabled" : "disabled"}</p>
+        <p>Email sender: ActiveCampaign</p>
+        <p>Webinar jobs: {process.env.WEBINAR_JOBS_ENABLED === "true" ? "enabled" : "disabled"}</p>
       </article>
     </AdminShell>
   );

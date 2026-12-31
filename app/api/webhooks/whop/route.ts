@@ -1,13 +1,17 @@
 import { getAdminDb } from "@/lib/db/client";
-import { applyRefund, markOrderPaid, recordEvent } from "@/lib/db/repo";
+import { applyRefund, getContactById, markOrderPaid, recordEvent } from "@/lib/db/repo";
+import { AC_TAGS, recordWebinarContact } from "@/lib/integrations/activecampaign";
 import { paymentBelongsToOffer, verifyWhopWebhook } from "@/lib/integrations/payments";
 import { parseRefund, type RefundData } from "@/lib/integrations/whop-events";
+import { offer } from "@/config/app";
 
 type PaymentData = {
   id?: string;
   variant_id?: string | null;
   plan_id?: string | null;
   plan?: { id?: string } | null;
+  product_id?: string | null;
+  product?: { id?: string | null } | null;
   customer_email?: string | null;
   metadata?: {
     orderId?: string;
@@ -16,7 +20,7 @@ type PaymentData = {
     contact_id?: string;
   } | null;
   user?: { email?: string | null } | null;
-  line_items?: Array<{ variant_id?: string | null }> | null;
+  line_items?: Array<{ variant_id?: string | null; product_id?: string | null }> | null;
 };
 
 function metadataValue(metadata: PaymentData["metadata"], keys: string[]) {
@@ -83,6 +87,14 @@ export async function POST(request: Request) {
         eventId: `purchase_${order.id}`,
         contactId: order.contactId,
       });
+      const buyer = order.paymentStatus === "refunded" ? null : await getContactById(order.contactId);
+      if (buyer) {
+        await recordWebinarContact({
+          email: buyer.email,
+          subscribe: false,
+          tags: [AC_TAGS.purchasePlaybook],
+        }).catch(() => undefined);
+      }
     }
     if ((payload.type === "refund.created" || payload.type === "refund.updated") && payload.data) {
       const refund = parseRefund(payload.data);
@@ -95,7 +107,7 @@ export async function POST(request: Request) {
       .update({ processing_status: "processed", processed_at: new Date().toISOString(), failure_reason: null })
       .eq("provider", "whop")
       .eq("provider_event_id", eventId);
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, product: offer.productId });
   } catch (err) {
     await db
       .from("integration_events")

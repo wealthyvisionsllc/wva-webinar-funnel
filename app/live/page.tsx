@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { LiveClient } from "@/components/webinar/live-client";
 import { getPublishedContent } from "@/lib/content/published";
 
-export const metadata = { title: "Live Masterclass", robots: { index: false, follow: false } };
+export const metadata = { title: "Day Trading for Faith-Driven Individuals", robots: { index: false, follow: false } };
 
 async function LiveContent() {
   await connection();

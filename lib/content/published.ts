@@ -32,7 +32,7 @@ export const defaultPublishedContent: PublishedContent = {
   applyUrl: offer.applyUrl,
   coursePriceMinor: offer.priceMinor,
   checkoutUrl: offer.checkoutUrl,
-  courseAccessUrl: "",
+  courseAccessUrl: offer.accessUrl,
   specialOfferVideoUrl: "",
   confirmationVideoUrl: "",
   attendeeResourcesEnabled: false,
@@ -40,11 +40,33 @@ export const defaultPublishedContent: PublishedContent = {
   curriculum: [...specialOffer.curriculum],
 };
 
+const staleWebinarTitles = new Set(["The Trading Independence Masterclass"]);
+const staleHeroTitles = new Set([
+  "A Structured Approach to Day Trading",
+  "A Better Approach to Day Trading",
+  "Learn A Better Approach to Day Trading",
+]);
+const staleHeroAccents = new Set([
+  "for Adults With Real Responsibilities.",
+  "for Adults With Real Responsibilities",
+  "for Faith-Driven Individuals.",
+]);
+
+function currentCopy(value: string | undefined, fallback: string, stale: Set<string>) {
+  const text = value?.trim() || "";
+  if (!text || stale.has(text)) return fallback;
+  return text;
+}
+
 export async function getPublishedContent(): Promise<PublishedContent> {
   const stored = await getSetting<Partial<PublishedContent>>("published_content", {});
   return {
     ...defaultPublishedContent,
     ...stored,
+    webinarTitle: currentCopy(stored.webinarTitle, defaultPublishedContent.webinarTitle, staleWebinarTitles),
+    heroTitle: currentCopy(stored.heroTitle, defaultPublishedContent.heroTitle, staleHeroTitles),
+    heroAccent: currentCopy(stored.heroAccent, defaultPublishedContent.heroAccent, staleHeroAccents),
+    courseAccessUrl: stored.courseAccessUrl?.trim() || process.env.COURSE_ACCESS_URL || offer.accessUrl,
     faqs: stored.faqs?.length ? stored.faqs : defaultPublishedContent.faqs,
     curriculum: stored.curriculum?.length ? stored.curriculum : defaultPublishedContent.curriculum,
   };

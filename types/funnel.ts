@@ -29,6 +29,10 @@ export type Contact = {
   originalUtmCampaign: string | null;
   originalUtmContent: string | null;
   originalUtmTerm: string | null;
+  closeLeadId: string | null;
+  acContactId: string | null;
+  unsubscribedAt: string | null;
+  emailSuppressed: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -50,6 +54,12 @@ export type WebinarSession = {
   replayEnabled: boolean;
   replayUrl: string | null;
   replayExpiresAt: string | null;
+  zoomMeetingId: string | null;
+  zoomOccurrenceId: string | null;
+  offerAtMinutes: number | null;
+  replayPublished: boolean;
+  replayShareUrl: string | null;
+  replayPasscode: string | null;
   overrideKind: "none" | "canceled" | "rescheduled" | "special";
   createdAt: string;
   updatedAt: string;
@@ -75,6 +85,13 @@ export type WebinarRegistration = {
   landingPage: string | null;
   referrer: string | null;
   clickIdentifiers: Record<string, string> | null;
+  zoomRegistrantId: string | null;
+  zoomJoinUrl: string | null;
+  crmSyncStatus: string | null;
+  acSyncStatus: string | null;
+  zoomSyncStatus: string | null;
+  watchMinutes: number;
+  reachedOffer: boolean;
   createdAt: string;
   updatedAt: string;
 };

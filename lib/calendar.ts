@@ -8,8 +8,8 @@ function stamp(date: Date) {
 export function calendarDetails(session: WebinarSession) {
   const start = new Date(session.scheduledStartAt);
   const end = new Date(start.getTime() + session.durationMinutes * 60_000);
-  const title = session.title;
-  const details = `Join the Wealthy Visions Academy live masterclass. Access: ${siteUrl()}/live`;
+  const title = "Day Trading for Faith-Driven Individuals";
+  const details = `Join Day Trading for Faith-Driven Individuals. Access: ${siteUrl()}/live`;
   const location = `${siteUrl()}/live`;
   return { start, end, title, details, location };
 }

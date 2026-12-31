@@ -204,6 +204,20 @@ export function verifyWhopWebhook(
   return safeEqual(digest, legacy.replace(/^sha256=/, ""));
 }
 
+export function verifyZoomSignature(raw: string, signature: string | null, timestamp: string | null, secret: string) {
+  if (!signature || !timestamp || !secret) return false;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const expected = `v0=${createHmac("sha256", secret).update(`v0:${timestamp}:${raw}`).digest("hex")}`;
+  return safeEqual(expected, signature);
+}
+
+export function zoomValidationResponse(plainToken: string, secret: string) {
+  return {
+    plainToken,
+    encryptedToken: createHmac("sha256", secret).update(plainToken).digest("hex"),
+  };
+}
+
 export function checkoutSuccessUrl() {
   return `${siteUrl()}/thank-you?purchase=confirming`;
 }
@@ -212,19 +226,33 @@ export function checkoutCancelUrl() {
   return `${siteUrl()}/special-offer?checkout=canceled`;
 }
 
+export function whopProductId() {
+  return process.env.WHOP_PRODUCT_ID || offer.whopProductId;
+}
+
 export function paymentBelongsToOffer(data: {
   variant_id?: string | null;
   plan_id?: string | null;
   plan?: { id?: string } | null;
+  product_id?: string | null;
+  product?: { id?: string | null } | null;
   metadata?: Record<string, unknown> | null;
-  line_items?: Array<{ variant_id?: string | null }> | null;
+  line_items?: Array<{ variant_id?: string | null; product_id?: string | null }> | null;
 }) {
   const planId = whopPlanId();
+  const productId = whopProductId();
+  const ids = [
+    data.variant_id,
+    data.plan_id,
+    data.plan?.id,
+    data.product_id,
+    data.product?.id,
+    ...(data.line_items || []).flatMap((item) => [item.variant_id, item.product_id]),
+  ].filter((value): value is string => Boolean(value));
+  if (ids.some((id) => id === planId || id === productId)) return true;
+  if (ids.length) return false;
   const metadata = data.metadata || {};
-  if (typeof metadata.orderId === "string" || typeof metadata.order_id === "string") return true;
-  if (!planId) return true;
-  const ids = [data.variant_id, data.plan_id, data.plan?.id, ...(data.line_items || []).map((item) => item.variant_id)];
-  return ids.includes(planId);
+  return typeof metadata.orderId === "string" || typeof metadata.order_id === "string";
 }
 
 export { offer };

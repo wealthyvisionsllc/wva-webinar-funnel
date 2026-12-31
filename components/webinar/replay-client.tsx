@@ -16,7 +16,7 @@ export function ReplayClient({
   heroAccent: string;
   webinarTitle: string;
 }) {
-  const [replay, setReplay] = useState<{ available: boolean; url?: string; title?: string } | null>(null);
+  const [replay, setReplay] = useState<{ available: boolean; url?: string; title?: string; passcode?: string | null } | null>(null);
   const [applyUrl, setApplyUrl] = useState(offer.applyUrl);
 
   useEffect(() => {
@@ -51,7 +51,18 @@ export function ReplayClient({
             <p className="offer-lede">{replay.title || webinarTitle}</p>
             <div className="replay-frame panel">
               {replay.available && replay.url ? (
-                <video src={replay.url} controls />
+                /\.(mp4|webm)(\?|$)/i.test(replay.url) ? (
+                  <video src={replay.url} controls />
+                ) : (
+                  <div className="replay-empty">
+                    <p>
+                      <a className="cta" href={replay.url} target="_blank" rel="noreferrer">
+                        Watch the replay
+                      </a>
+                    </p>
+                    {replay.passcode ? <p>Recording passcode: {replay.passcode}</p> : null}
+                  </div>
+                )
               ) : (
                 <div className="replay-empty">
                   <p className="eyebrow">Replay</p>
@@ -60,6 +71,9 @@ export function ReplayClient({
                 </div>
               )}
             </div>
+            {replay.available && replay.passcode && /\.(mp4|webm)(\?|$)/i.test(replay.url || "") ? (
+              <p>Recording passcode: {replay.passcode}</p>
+            ) : null}
             <div className="replay-cta panel">
               <div>
                 <p className="eyebrow">Next step</p>

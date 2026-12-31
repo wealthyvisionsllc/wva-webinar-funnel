@@ -94,7 +94,7 @@ export function toPublicSession(session: WebinarSession, now = new Date()): Publ
   const status = deriveSessionStatus(session, now);
   return {
     id: session.id,
-    title: session.title,
+    title: webinarDefaults.title,
     slug: session.slug,
     scheduledStartAt: session.scheduledStartAt,
     timezone: session.timezone,

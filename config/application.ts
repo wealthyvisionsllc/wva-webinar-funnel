@@ -26,7 +26,7 @@ export const downsell = {
     {
       name: "Advanced Market Mastery Course",
       price: "$1,000",
-      body: "Build your foundation first. Work through our advanced trading course on your own time.",
+      body: "Work through our advanced trading course on your own time.",
       cta: "Get the course",
       url: "https://whop.com/wealthy-visions-trading/advanced-market-mastery-course/",
     },

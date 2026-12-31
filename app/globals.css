@@ -791,7 +791,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .option-card { padding: 28px; display: flex; flex-direction: column; align-items: flex-start; }
 .option-card h2 { font-size: 26px; margin: 0; }
 .option-card .cta { margin-top: auto; }
-.option-price { margin: 10px 0 0; color: var(--ink); font-size: 22px; font-weight: 700; }
+.option-card p { margin: 10px 0 0; }
+.option-card p:last-of-type { margin-bottom: 22px; }
+.option-card .option-price { color: var(--ink); font-size: 22px; font-weight: 700; }
 
 .register-page {
   min-height: 100vh;

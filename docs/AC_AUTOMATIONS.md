@@ -59,6 +59,8 @@ On every registration, including a new Sunday:
 
 The outcome tags (128, 129, 131, 132, 142) are cleared when the contact's next session is classified, just before the new outcome is added. This lets someone who misses two webinars get the no-show emails both times.
 
+Tag 151 `webinar:applied` is added when someone submits the application at `/apply` and is never cleared. The site ends that contact's runs in automations 38, 39 and 40, right away and again on every scheduled job (about hourly). If those automations are rebuilt, update `APPLY_FOLLOW_UPS` in `lib/integrations/activecampaign.ts`, and keep the first wait at 3 hours or more. The ActiveCampaign plan does not include the action that would do this inside an automation.
+
 ## Automations to keep inactive
 
 | ID | Name | Trigger | Wait | Send | Exit / suppression |

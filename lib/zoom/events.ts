@@ -6,6 +6,7 @@ import {
   findSessionByZoom,
   getContactById,
   getSession,
+  hasApplied,
   listAttendanceIntervals,
   listRegistrationsForSession,
   recordAttendanceInterval,
@@ -62,7 +63,7 @@ export async function classifySessionAttendance(sessionId: string) {
       reached_offer: reached,
     });
     if (!contact) continue;
-    const tags = attended
+    const tags: string[] = attended
       ? [AC_TAGS.webinarAttended, ...(reached ? [AC_TAGS.webinarOffer] : offerAt > 0 ? [AC_TAGS.webinarLeftBeforeOffer] : [])]
       : [AC_TAGS.webinarNoShow];
     // ActiveCampaign only starts a follow-up when its tag is newly added, so drop
@@ -71,6 +72,8 @@ export async function classifySessionAttendance(sessionId: string) {
     const claim = `outcome_${registration.id}`;
     let claimed = false;
     try {
+      // Applicants are taken out of the sales follow-ups that these tags start.
+      if (await hasApplied(contact.id)) tags.unshift(AC_TAGS.webinarApplied);
       claimed = await claimEvent({
         eventName: "webinar_outcome_tagged",
         eventId: claim,

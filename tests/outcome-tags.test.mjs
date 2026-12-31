@@ -64,23 +64,23 @@ test("applying does not add someone new to ActiveCampaign", async (t) => {
 
 test("only applicants are taken out of the sales follow-ups, and a run that stays active is reported", async (t) => {
   // The fake ignores the tag filter: contact 2 never applied. Run 30 refuses to end.
-  const runs = { 10: ["38", "1"], 20: ["39", "2"], 30: ["40", "3"], 40: ["37", "1"] };
-  const status = { 10: 1, 20: 1, 30: 1, 40: 1 };
+  const runs = {
+    1: [{ id: "10", automation: "38", status: "1" }, { id: "40", automation: "37", status: "1" }],
+    2: [{ id: "20", automation: "39", status: "1" }],
+    3: [{ id: "30", automation: "40", status: "1" }],
+  };
+  const all = Object.values(runs).flat();
   t.mock.method(globalThis, "fetch", async (input, init = {}) => {
-    const url = new URL(input);
-    const path = url.pathname.replace("/api/3", "");
-    if (path === "/contactAutomations") {
-      const rows = Object.entries(runs).filter(([, [series]]) => series === url.searchParams.get("filters[seriesid]"));
-      return Response.json({ contactAutomations: rows.map(([id, [, contact]]) => ({ id, contact, status: "1" })) });
+    const [, resource, id, child] = new URL(input).pathname.replace("/api/3", "").split("/");
+    if (resource === "contacts" && !id) return Response.json({ contacts: Object.keys(runs).map((key) => ({ id: key })) });
+    if (child === "contactAutomations") return Response.json({ contactAutomations: runs[id] });
+    if (child === "contactTags") {
+      return Response.json({ contactTags: [{ id: "1", tag: id === "2" ? "129" : AC_TAG_IDS[AC_TAGS.webinarApplied] }] });
     }
-    if (path.endsWith("/contactTags")) {
-      const applied = !path.startsWith("/contacts/2/");
-      return Response.json({ contactTags: [{ id: "1", tag: applied ? AC_TAG_IDS[AC_TAGS.webinarApplied] : "129" }] });
-    }
-    const id = path.split("/").pop();
-    if (init.method === "PUT" && id !== "30") status[id] = JSON.parse(init.body).contactAutomation.status;
-    return Response.json({ contactAutomation: { id, status: String(status[id]) } });
+    const run = all.find((item) => item.id === id);
+    if (init.method === "PUT" && id !== "30") run.status = String(JSON.parse(init.body).contactAutomation.status);
+    return Response.json({ contactAutomation: run });
   });
-  assert.deepEqual(await endApplicantFollowUps(), { ended: 1, failed: 1 });
-  assert.deepEqual(status, { 10: 2, 20: 1, 30: 1, 40: 1 });
+  assert.deepEqual(await endApplicantFollowUps(), { checked: 3, ended: 1, errors: ["Follow-up run 30 is still active"] });
+  assert.deepEqual(Object.fromEntries(all.map((run) => [run.id, run.status])), { 10: "2", 40: "1", 20: "1", 30: "1" });
 });

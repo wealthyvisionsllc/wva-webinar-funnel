@@ -3,7 +3,7 @@ import { applicationSchema, nextStepUrl } from "@/lib/application/schema";
 import { saveApplication, sendApplicationToCrm } from "@/lib/application/submit";
 import { hitRateLimit } from "@/lib/db/repo";
 import { isAllowedRequestOrigin } from "@/lib/env";
-import { endApplicantFollowUps, markApplied } from "@/lib/integrations/activecampaign";
+import { markApplied } from "@/lib/integrations/activecampaign";
 
 export async function POST(request: Request) {
   try {
@@ -32,11 +32,9 @@ export async function POST(request: Request) {
       }),
     );
     after(() =>
-      markApplied(parsed.data.email)
-        .then((tagged) => (tagged ? endApplicantFollowUps() : undefined))
-        .catch((error) => {
-          console.error("application_follow_up_failed", error instanceof Error ? error.message : "unknown");
-        }),
+      markApplied(parsed.data.email).catch((error) => {
+        console.error("application_follow_up_failed", error instanceof Error ? error.message : "unknown");
+      }),
     );
     return NextResponse.json({ ok: true, next: nextStepUrl(parsed.data) });
   } catch (error) {

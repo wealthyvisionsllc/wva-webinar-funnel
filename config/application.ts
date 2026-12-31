@@ -21,24 +21,14 @@ export const downsell = {
   path: "/options",
   eyebrow: "Application received",
   title: "Thank you for applying.",
-  lede: "Based on your answers, the mentorship isn't the right fit today. You can still keep learning with us. Pick the option that suits you now.",
-  products: [
-    {
-      name: "Advanced Market Mastery Course",
-      price: "$1,000",
-      body: "Work through our advanced trading course on your own time.",
-      cta: "Get the course",
-      url: "https://whop.com/wealthy-visions-trading/advanced-market-mastery-course/",
-    },
-    {
-      name: "Live Trade Room",
-      price: "$50 per month",
-      body: "Stay close to the markets and the community in our live trade room.",
-      cta: "Join the trade room",
-      // Hidden until a public checkout link is set. Whop does not list this product.
-      url: "",
-    },
-  ],
+  lede: "Based on your answers, the mentorship isn't the right fit today. You can still learn with us, starting with our course.",
+  product: {
+    name: "Advanced Market Mastery Course",
+    price: "$1,000",
+    body: "Work through our advanced trading course on your own time.",
+    cta: "Get the course",
+    url: "https://whop.com/wealthy-visions-trading/advanced-market-mastery-course/",
+  },
   note: "Futures and Forex trading involve substantial risk of loss. Our programs are education, not a promise of results.",
 } as const;
 

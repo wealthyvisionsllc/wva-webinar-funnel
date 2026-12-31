@@ -213,6 +213,17 @@ export async function markLatestRegistrationApplied(contactId: string, status: "
   return data.id as string;
 }
 
+export async function hasApplied(contactId: string) {
+  const { data, error } = await getAdminDb()
+    .from("funnel_events")
+    .select("event_id")
+    .eq("event_name", "application_completed")
+    .eq("contact_id", contactId)
+    .limit(1);
+  if (error) throw error;
+  return Boolean(data?.length);
+}
+
 export async function updateRegistration(id: string, patch: Record<string, unknown>) {
   const db = getAdminDb();
   const { error } = await db

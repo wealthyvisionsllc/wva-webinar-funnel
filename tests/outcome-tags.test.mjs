@@ -10,15 +10,16 @@ registerHooks({
 });
 process.env.ACTIVECAMPAIGN_URL = "https://example.test";
 process.env.ACTIVECAMPAIGN_API_KEY = "test";
-const { AC_TAGS, OUTCOME_TAGS, recordWebinarContact } = await import("../lib/integrations/activecampaign.ts");
+const { AC_TAGS, AC_TAG_IDS, OUTCOME_TAGS, REENTRY_TAGS, markApplied, recordWebinarContact } = await import("../lib/integrations/activecampaign.ts");
 
 /** Stands in for ActiveCampaign. `started` lists tags that were newly added, which is what starts an automation. */
-function fakeActiveCampaign(t, initial) {
+function fakeActiveCampaign(t, initial, known = true) {
   const tags = new Set(initial);
   const started = [];
   t.mock.method(globalThis, "fetch", async (url, init = {}) => {
     const path = new URL(url).pathname.replace("/api/3", "");
     if (path === "/contact/sync") return Response.json({ contact: { id: "7" } });
+    if (path === "/contacts") return Response.json({ contacts: known ? [{ id: "7" }] : [] });
     if (path === "/contacts/7/contactTags") {
       return Response.json({ contactTags: [...tags].map((tag) => ({ id: `row-${tag}`, tag })) });
     }
@@ -43,5 +44,21 @@ test("a second no-show starts the no-show emails again and keeps unrelated tags"
 test("classifying the same session twice does not start the emails twice", async (t) => {
   const ac = fakeActiveCampaign(t, ["131"]);
   await recordWebinarContact({ email: "pat@example.com", subscribe: false, clearTags: [], tags: [AC_TAGS.webinarNoShow] });
+  assert.deepEqual(ac.started, []);
+});
+
+test("applying tags the contact once, and later webinars never clear the tag", async (t) => {
+  AC_TAG_IDS[AC_TAGS.webinarApplied] ||= "150";
+  const id = AC_TAG_IDS[AC_TAGS.webinarApplied];
+  const ac = fakeActiveCampaign(t, ["129"]);
+  await markApplied("pat@example.com");
+  await markApplied("pat@example.com");
+  assert.deepEqual(ac.started, [id]);
+  assert.ok(![...OUTCOME_TAGS, ...REENTRY_TAGS].includes(AC_TAGS.webinarApplied));
+});
+
+test("applying does not add someone new to ActiveCampaign", async (t) => {
+  const ac = fakeActiveCampaign(t, [], false);
+  assert.equal(await markApplied("new@example.com"), false);
   assert.deepEqual(ac.started, []);
 });

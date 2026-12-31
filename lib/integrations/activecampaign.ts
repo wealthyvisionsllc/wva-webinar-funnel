@@ -13,6 +13,7 @@ export const AC_TAGS = {
   webinarLiveNow: "webinar:live-now",
   webinarNurture: "webinar:nurture",
   replayClicked: "replay:link-clicked",
+  webinarApplied: "webinar:applied",
   purchaseBasics: "purchase:basics",
   purchasePlaybook: "purchase:ice-playbook",
   activeMember: "Active Community Member",
@@ -260,6 +261,13 @@ export async function recordWebinarContact(input: {
   await removeTags(contactId, input.clearTags || []);
   for (const tag of input.tags || []) await addTag(contactId, tag);
   return { ok: true as const, contactId };
+}
+
+/** Follow-up automations check this tag before each email. Never adds a new contact. */
+export async function markApplied(email: string) {
+  if (!acConfigured()) return false;
+  const contact = await findContact(email);
+  return contact ? addTag(contact.id, AC_TAGS.webinarApplied) : false;
 }
 
 export async function reenterConfirmation(email: string) {

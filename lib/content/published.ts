@@ -58,6 +58,25 @@ function currentCopy(value: string | undefined, fallback: string, stale: Set<str
   return text;
 }
 
+function withWebinarApplyUrl(value: string | undefined) {
+  const fallback = defaultPublishedContent.applyUrl;
+  const text = value?.trim() || "";
+  if (!text) return fallback;
+  try {
+    const url = new URL(text);
+    if (url.hostname === "go.wealthyvisions.com" && url.pathname.replace(/\/$/, "") === "/apply") {
+      const expected = new URL(fallback);
+      expected.searchParams.forEach((param, key) => {
+        if (!url.searchParams.get(key)) url.searchParams.set(key, param);
+      });
+      return url.toString();
+    }
+  } catch {
+    return fallback;
+  }
+  return text;
+}
+
 export async function getPublishedContent(): Promise<PublishedContent> {
   const stored = await getSetting<Partial<PublishedContent>>("published_content", {});
   return {
@@ -66,6 +85,7 @@ export async function getPublishedContent(): Promise<PublishedContent> {
     webinarTitle: currentCopy(stored.webinarTitle, defaultPublishedContent.webinarTitle, staleWebinarTitles),
     heroTitle: currentCopy(stored.heroTitle, defaultPublishedContent.heroTitle, staleHeroTitles),
     heroAccent: currentCopy(stored.heroAccent, defaultPublishedContent.heroAccent, staleHeroAccents),
+    applyUrl: withWebinarApplyUrl(stored.applyUrl),
     courseAccessUrl: stored.courseAccessUrl?.trim() || process.env.COURSE_ACCESS_URL || offer.accessUrl,
     faqs: stored.faqs?.length ? stored.faqs : defaultPublishedContent.faqs,
     curriculum: stored.curriculum?.length ? stored.curriculum : defaultPublishedContent.curriculum,

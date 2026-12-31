@@ -58,22 +58,10 @@ function currentCopy(value: string | undefined, fallback: string, stale: Set<str
   return text;
 }
 
-function withWebinarApplyUrl(value: string | undefined) {
-  const fallback = defaultPublishedContent.applyUrl;
+/** Links saved before this site had its own apply page pointed at the separate VSL funnel. */
+function currentApplyUrl(value: string | undefined) {
   const text = value?.trim() || "";
-  if (!text) return fallback;
-  try {
-    const url = new URL(text);
-    if (url.hostname === "go.wealthyvisions.com" && url.pathname.replace(/\/$/, "") === "/apply") {
-      const expected = new URL(fallback);
-      expected.searchParams.forEach((param, key) => {
-        if (!url.searchParams.get(key)) url.searchParams.set(key, param);
-      });
-      return url.toString();
-    }
-  } catch {
-    return fallback;
-  }
+  if (!text || /^https?:\/\/go\.wealthyvisions\.com\/apply\/?([?#]|$)/i.test(text)) return defaultPublishedContent.applyUrl;
   return text;
 }
 
@@ -85,7 +73,7 @@ export async function getPublishedContent(): Promise<PublishedContent> {
     webinarTitle: currentCopy(stored.webinarTitle, defaultPublishedContent.webinarTitle, staleWebinarTitles),
     heroTitle: currentCopy(stored.heroTitle, defaultPublishedContent.heroTitle, staleHeroTitles),
     heroAccent: currentCopy(stored.heroAccent, defaultPublishedContent.heroAccent, staleHeroAccents),
-    applyUrl: withWebinarApplyUrl(stored.applyUrl),
+    applyUrl: currentApplyUrl(stored.applyUrl),
     courseAccessUrl: stored.courseAccessUrl?.trim() || process.env.COURSE_ACCESS_URL || offer.accessUrl,
     faqs: stored.faqs?.length ? stored.faqs : defaultPublishedContent.faqs,
     curriculum: stored.curriculum?.length ? stored.curriculum : defaultPublishedContent.curriculum,

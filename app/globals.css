@@ -619,6 +619,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   min-height: 50px; border-radius: 12px; border: 1px solid var(--line2);
   background: #fff; color: var(--text); padding: 0 14px;
 }
+.field select {
+  width: 100%; min-height: 50px; border-radius: 12px; border: 1px solid var(--line2);
+  background: #fff; color: var(--text); padding: 0 14px; font: inherit;
+}
 .check { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 14px; }
 .error { color: var(--danger); font-size: 14px; }
 .hp { position: absolute; left: -9999px; }
@@ -761,6 +765,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .replay-cta h2 { margin: 8px 0 0; font-size: clamp(26px, 3vw, 34px); }
 .replay-disclaimer { margin-top: 20px; font-size: 14px; }
 .replay-disclaimer a { font-weight: 650; }
+
+.apply-layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
+.apply-pitch h1 { font-size: clamp(34px, 4vw, 48px); }
+.apply-steps { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 18px; }
+.apply-steps li { counter-increment: step; position: relative; padding-left: 44px; }
+.apply-steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: #e2ebff; color: var(--neon); font-size: 14px; font-weight: 700;
+}
+.apply-steps strong { color: var(--ink); }
+.apply-steps p { margin: 2px 0 0; }
+.apply-card { padding: 32px; }
+.apply-card .cta { width: 100%; margin-top: 6px; }
+.apply-card .muted { font-size: 14px; margin: 16px 0 0; }
+.apply-card h2:focus { outline: none; }
+.apply-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.apply-card .field input, .apply-card .field textarea { width: 100%; font: inherit; }
+.apply-card .field textarea { padding: 12px 14px; }
 
 .register-page {
   min-height: 100vh;
@@ -1021,6 +1043,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
     grid-template-columns: 1fr;
   }
   .register-pitch, .register-panel { padding: 28px 20px; }
+  .apply-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .apply-card { padding: 24px 20px; }
   .register-visual img { aspect-ratio: 16/11; }
   .oto-product img { height: 280px; }
   .register-steps { flex-direction: column; }

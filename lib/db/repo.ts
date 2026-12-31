@@ -197,6 +197,22 @@ export async function getRegistrationRecord(lookup: RegistrationLookup) {
   };
 }
 
+/** Marks the contact's newest registration as applied. Null when they never registered. */
+export async function markLatestRegistrationApplied(contactId: string) {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("webinar_registrations")
+    .select("id")
+    .eq("contact_id", contactId)
+    .order("registered_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  await updateRegistration(data.id, { application_status: "submitted" });
+  return data.id as string;
+}
+
 export async function updateRegistration(id: string, patch: Record<string, unknown>) {
   const db = getAdminDb();
   const { error } = await db

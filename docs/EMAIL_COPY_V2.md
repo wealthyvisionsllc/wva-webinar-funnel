@@ -1,6 +1,6 @@
 # Webinar funnel emails: new copy
 
-Status: waiting for Abel's approval. Nothing here is in ActiveCampaign yet.
+Status: approved by Abel. Emails 1 to 11 are live. In ActiveCampaign, emails 15, 22 and 25 still have their old body text, and emails 12, 15, 20, 22 and 25 still need their images removed. Email 20 also has its button below the signature.
 
 - No email mentions the price of any offer.
 - Every email is text only: no logo, photos, icons or background images. One button at most.

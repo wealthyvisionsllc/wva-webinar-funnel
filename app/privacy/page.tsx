@@ -1,7 +1,8 @@
 import { LegalPage } from "@/components/layout/legal-page";
 import { company } from "@/config/app";
+import { pageCanonical } from "@/lib/seo";
 
-export const metadata = { title: "Privacy Policy" };
+export const metadata = { title: "Privacy Policy", ...pageCanonical("/privacy") };
 
 export default function PrivacyPage() {
   return (

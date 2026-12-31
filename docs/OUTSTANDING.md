@@ -2,7 +2,7 @@
 
 These items must be confirmed before launch. The application is functional in development without them.
 
-- Official production domain: `webinar.wealthyvisions.com`
+- Official production domain: `https://live.wealthyvisions.com`
 - Legal review of privacy, terms, and risk pages
 - Verified $27 ICE Method Trading Playbook Whop checkout URL and product ID
 - Whop webhook secret

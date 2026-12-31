@@ -2,7 +2,7 @@
 
 Production-ready evergreen webinar funnel for Wealthy Visions Academy. This is a standalone project and does not modify the existing VSL funnel at `go.wealthyvisions.com`.
 
-Recommended domain: `webinar.wealthyvisions.com`
+Official production domain: `https://live.wealthyvisions.com`
 
 ## Funnel
 

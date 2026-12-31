@@ -10,7 +10,7 @@ The VSL repo still contains webinar Zoom code because that is where the credenti
 
 - Signed webhook: `/api/webhooks/zoom`
 - Legacy generic webhook: `/api/webhooks/webinar`
-- Public replay page: `https://go.wealthyvisions.com/replay`
+- Public replay page on the VSL host: `https://go.wealthyvisions.com/replay`. The webinar funnel replay page is `https://live.wealthyvisions.com/replay`.
 - Recording lookup and passcode handling in `lib/replay.ts`
 - Attendance tagging from Zoom join, leave, and end events
 
@@ -20,8 +20,8 @@ The live replay page currently says the replay is not available yet.
 
 Keep these on the VSL project until Abel approves moving them:
 
-- `https://go.wealthyvisions.com/replay` as the permanent replay URL. Emails should keep using this URL while `WEBINAR_REPLAY_URL` points there.
-- The current Zoom webhook endpoint on `go.wealthyvisions.com`, until the webinar project has the Zoom secrets and Abel approves pointing Zoom at the webinar webhook.
+- `https://go.wealthyvisions.com/replay` only while `WEBINAR_REPLAY_URL` still points there. After the webinar cutover, emails should use `https://live.wealthyvisions.com/replay`.
+- The current Zoom webhook endpoint on `go.wealthyvisions.com`, until Zoom is pointed at `https://live.wealthyvisions.com/api/webhooks/zoom`.
 - VSL Zoom, replay, and offer env vars, so the current webhook and replay page keep working.
 
 Do not run both Zoom webhooks against the same meeting. Two handlers would write the same ActiveCampaign tags twice.

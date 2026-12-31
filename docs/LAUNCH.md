@@ -1,7 +1,7 @@
 # WVA Webinar Funnel launch notes
 
 Deadline: Sunday, January 3, 2027, 8:00 PM ET.
-Production site: https://wva-webinar-funnel.vercel.app
+Production site: https://live.wealthyvisions.com
 This document does not authorize production deploys, env changes, or ActiveCampaign activation.
 
 ## Sender model

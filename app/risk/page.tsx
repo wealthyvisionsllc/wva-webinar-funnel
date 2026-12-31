@@ -1,7 +1,8 @@
 import { LegalPage } from "@/components/layout/legal-page";
 import { landing } from "@/config/content";
+import { pageCanonical } from "@/lib/seo";
 
-export const metadata = { title: "Trading Risk Disclosure" };
+export const metadata = { title: "Trading Risk Disclosure", ...pageCanonical("/risk") };
 
 export default function RiskPage() {
   return (

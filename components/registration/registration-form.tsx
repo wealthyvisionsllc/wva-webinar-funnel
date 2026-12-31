@@ -79,13 +79,24 @@ export function RegistrationForm() {
         <input type="tel" autoComplete="tel" required {...form.register("phone")} />
         {form.formState.errors.phone ? <span className="error">{form.formState.errors.phone.message}</span> : null}
       </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          aria-required="true"
+          aria-invalid={form.formState.errors.emailMarketingConsent ? true : undefined}
+          aria-describedby={form.formState.errors.emailMarketingConsent ? "email-consent-error" : undefined}
+          {...form.register("emailMarketingConsent")}
+        />
+        <span>{consent.emailText} (Required)</span>
+      </label>
+      {form.formState.errors.emailMarketingConsent ? (
+        <p className="error" id="email-consent-error" role="alert">
+          {form.formState.errors.emailMarketingConsent.message}
+        </p>
+      ) : null}
       <button className="cta big" type="submit" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Saving your seat..." : "Confirm My Free Seat"}
       </button>
-      <label className="check">
-        <input type="checkbox" {...form.register("emailMarketingConsent")} />
-        <span>{consent.emailText}</span>
-      </label>
       <label className="check">
         <input type="checkbox" {...form.register("smsMarketingConsent")} />
         <span>{consent.smsText}</span>

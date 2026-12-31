@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { application } from "@/config/application";
+import { application, applicationChoices, applicationSections } from "@/config/application";
 import { applicationSchema, type ApplicationFields } from "@/lib/application/schema";
 import { registrationAttribution } from "@/lib/registration-attribution";
 
@@ -50,11 +50,12 @@ export function ApplicationForm() {
     );
   }
 
-  function field(name: keyof ApplicationFields, label: string, control: ReactNode) {
+  function field(name: keyof ApplicationFields, label: string, control: ReactNode, help?: string) {
     const message = errors[name]?.message;
     return (
       <label className="field">
         {label}
+        {help ? <span className="apply-help">{help}</span> : null}
         {control}
         {message ? (
           <span className="error" id={`${name}-error`}>
@@ -77,7 +78,7 @@ export function ApplicationForm() {
     return (
       <select defaultValue="" {...props(name)}>
         <option value="" disabled>
-          Choose one
+          Select an option
         </option>
         {options.map((option) => (
           <option key={option}>{option}</option>
@@ -100,16 +101,14 @@ export function ApplicationForm() {
       </div>
       {field("email", "Email address", <input type="email" autoComplete="email" {...props("email")} />)}
       {field("phone", "Phone number", <input type="tel" autoComplete="tel" {...props("phone")} />)}
-      {field("experience", "How long have you been trading?", choices("experience", application.experience))}
-      {field("challenge", "Where are you stuck right now?", <textarea rows={4} {...props("challenge")} />)}
-      {field("goal", "What do you want to work toward over the next six months?", <textarea rows={4} {...props("goal")} />)}
-      {field("weeklyTime", "How much time can you give this each week?", choices("weeklyTime", application.weeklyTime))}
-      {field("timing", "When would you like to start?", choices("timing", application.timing))}
-      {field(
-        "callTimes",
-        "Best days and times for a call, with your time zone (optional)",
-        <input type="text" {...props("callTimes")} />,
-      )}
+      {applicationSections.map((section) => (
+        <fieldset className="apply-section" key={section.title}>
+          <legend>{section.title}</legend>
+          {section.questions.map(({ name, label, help }) => (
+            <Fragment key={name}>{field(name, label, choices(name, applicationChoices[name]), help)}</Fragment>
+          ))}
+        </fieldset>
+      ))}
       <button className="cta big" type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Sending..." : application.submit}
       </button>

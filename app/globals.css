@@ -781,8 +781,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .apply-card .muted { font-size: 14px; margin: 16px 0 0; }
 .apply-card h2:focus { outline: none; }
 .apply-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.apply-card .field input, .apply-card .field textarea { width: 100%; font: inherit; }
-.apply-card .field textarea { padding: 12px 14px; }
+.apply-card .field input { width: 100%; font: inherit; }
+.apply-section { margin: 18px 0 0; padding: 18px 0 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+.apply-section legend { float: left; width: 100%; margin-bottom: 14px; padding: 0; color: var(--ink); font-weight: 700; font-size: 18px; }
+.apply-section .field { clear: both; }
+.apply-help { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
 .register-page {
   min-height: 100vh;

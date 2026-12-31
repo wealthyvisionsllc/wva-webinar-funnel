@@ -38,7 +38,7 @@ export default async function ApplicationsPage() {
             </p>
             {applicationAnswers(item).map(([label, value]) => (
               <p key={label}>
-                <strong>{label}:</strong> {value}
+                <strong>{label}</strong> {value}
               </p>
             ))}
             <p className="muted">

@@ -1,37 +1,31 @@
 import { z } from "zod";
-import { application } from "@/config/application";
+import { applicationChoices, applicationSections } from "@/config/application";
 import { registrationSchema } from "@/lib/validation";
 
 const choose = "Please choose an answer.";
-const answer = (message: string) => z.string().trim().min(1, message).max(1500, "Please keep this under 1,500 characters.");
 
 export const applicationSchema = registrationSchema
   .pick({ firstName: true, email: true, phone: true, website: true, attribution: true })
   .extend({
     lastName: z.string().trim().min(1, "Please enter your last name.").max(80),
-    experience: z.enum(application.experience, { error: choose }),
-    challenge: answer("Please tell us where you are stuck."),
-    goal: answer("Please tell us what you want to work toward."),
-    weeklyTime: z.enum(application.weeklyTime, { error: choose }),
-    timing: z.enum(application.timing, { error: choose }),
-    callTimes: z.string().trim().max(200).optional().default(""),
+    experience: z.enum(applicationChoices.experience, { error: choose }),
+    challenge: z.enum(applicationChoices.challenge, { error: choose }),
+    commitment: z.enum(applicationChoices.commitment, { error: choose }),
+    goals: z.enum(applicationChoices.goals, { error: choose }),
+    time: z.enum(applicationChoices.time, { error: choose }),
+    income: z.enum(applicationChoices.income, { error: choose }),
+    investment: z.enum(applicationChoices.investment, { error: choose }),
+    timeline: z.enum(applicationChoices.timeline, { error: choose }),
   });
 
 export type ApplicationFields = z.input<typeof applicationSchema>;
 export type Application = z.output<typeof applicationSchema>;
 
-/** The questions as people read them, for the admin list and the CRM note. */
+/** Each question with its answer, for the admin list and the CRM note. */
 export function applicationAnswers(input: Partial<Application>): [string, string][] {
-  return (
-    [
-      ["Trading experience", input.experience],
-      ["Where they are stuck", input.challenge],
-      ["Goal for the next six months", input.goal],
-      ["Time available each week", input.weeklyTime],
-      ["When they want to start", input.timing],
-      ["Best times for a call", input.callTimes],
-    ] as [string, string | undefined][]
-  ).filter((row): row is [string, string] => Boolean(row[1]));
+  return applicationSections
+    .flatMap((section) => section.questions)
+    .flatMap(({ name, label }) => (input[name] ? [[label, input[name]] as [string, string]] : []));
 }
 
 export function applicationNote(input: Application) {
@@ -40,6 +34,6 @@ export function applicationNote(input: Application) {
     `Name: ${input.firstName} ${input.lastName}`,
     `Email: ${input.email}`,
     `Phone: ${input.phone}`,
-    ...applicationAnswers(input).map(([label, value]) => `${label}: ${value}`),
+    ...applicationAnswers(input).map(([label, value]) => `${label} ${value}`),
   ].join("\n");
 }

@@ -198,7 +198,7 @@ export async function getRegistrationRecord(lookup: RegistrationLookup) {
 }
 
 /** Marks the contact's newest registration as applied. Null when they never registered. */
-export async function markLatestRegistrationApplied(contactId: string) {
+export async function markLatestRegistrationApplied(contactId: string, status: "qualified" | "not_qualified") {
   const db = getAdminDb();
   const { data, error } = await db
     .from("webinar_registrations")
@@ -209,7 +209,7 @@ export async function markLatestRegistrationApplied(contactId: string) {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  await updateRegistration(data.id, { application_status: "submitted" });
+  await updateRegistration(data.id, { application_status: status });
   return data.id as string;
 }
 

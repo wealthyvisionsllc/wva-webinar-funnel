@@ -1,4 +1,4 @@
-import { applicationNote, type Application } from "@/lib/application/schema";
+import { applicationNote, qualifies, type Application } from "@/lib/application/schema";
 import { getContactByEmail, markLatestRegistrationApplied, recordEvent, updateContact, upsertContact } from "@/lib/db/repo";
 import { addLeadNote, closeConfigured, findLeadByEmail, upsertLead } from "@/lib/integrations/close";
 import type { Contact } from "@/types/funnel";
@@ -18,7 +18,8 @@ export async function saveApplication(input: Application): Promise<Saved> {
       smsMarketingConsent: false,
       attribution: input.attribution,
     }));
-  const registrationId = await markLatestRegistrationApplied(contact.id);
+  const qualified = qualifies(input);
+  const registrationId = await markLatestRegistrationApplied(contact.id, qualified ? "qualified" : "not_qualified");
   const { website: _website, ...answers } = input;
   void _website;
   const event = {
@@ -26,7 +27,7 @@ export async function saveApplication(input: Application): Promise<Saved> {
     eventId: `application_${crypto.randomUUID()}`,
     contactId: contact.id,
     webinarRegistrationId: registrationId,
-    metadata: { ...answers, crm: "pending" },
+    metadata: { ...answers, qualified, crm: "pending" },
   };
   await recordEvent(event);
   return { contact, event };

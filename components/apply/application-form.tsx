@@ -9,16 +9,17 @@ import { registrationAttribution } from "@/lib/registration-attribution";
 
 export function ApplicationForm() {
   const [serverError, setServerError] = useState("");
-  const [done, setDone] = useState(false);
+  const [next, setNext] = useState("");
   const doneHeading = useRef<HTMLHeadingElement>(null);
   const form = useForm<ApplicationFields>({ resolver: zodResolver(applicationSchema) as never });
   const { errors, isSubmitting } = form.formState;
 
   useEffect(() => {
-    if (!done) return;
+    if (!next) return;
     doneHeading.current?.focus({ preventScroll: true });
     doneHeading.current?.scrollIntoView({ block: "center" });
-  }, [done]);
+    window.location.assign(next);
+  }, [next]);
 
   async function onSubmit(values: ApplicationFields) {
     setServerError("");
@@ -32,20 +33,23 @@ export function ApplicationForm() {
         }),
       });
       const data = await response.json();
-      if (response.ok) setDone(true);
+      if (response.ok) setNext(data.next);
       else setServerError(data.error || "Your application could not be saved. Please try again.");
     } catch {
       setServerError("We could not reach the site. Check your connection and try again.");
     }
   }
 
-  if (done) {
+  if (next) {
     return (
       <div role="status">
         <h2 ref={doneHeading} tabIndex={-1}>
           {application.doneTitle}
         </h2>
         <p>{application.doneBody}</p>
+        <a className="cta" href={next}>
+          {application.doneLink}
+        </a>
       </div>
     );
   }

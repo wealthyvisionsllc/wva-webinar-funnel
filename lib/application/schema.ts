@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { applicationChoices, applicationSections } from "@/config/application";
+import { applicationChoices, applicationSections, downsell, strategyCallUrl } from "@/config/application";
 import { registrationSchema } from "@/lib/validation";
 
 const choose = "Please choose an answer.";
@@ -21,6 +21,30 @@ export const applicationSchema = registrationSchema
 export type ApplicationFields = z.input<typeof applicationSchema>;
 export type Application = z.output<typeof applicationSchema>;
 
+/**
+ * The VSL funnel's rule. Not qualified when monthly income is under $2,000,
+ * they cannot invest now, or they cannot start within 30 days.
+ */
+export function qualifies(input: Pick<Application, "income" | "investment" | "timeline">) {
+  return (
+    input.income !== "Under $2,000" &&
+    input.investment !== "Not at this time" &&
+    (input.timeline === "Immediately" || input.timeline === "Within the next 30 days")
+  );
+}
+
+/** Calendly with their details filled in, or the downsell page. */
+export function nextStepUrl(input: Application) {
+  if (!qualifies(input)) return downsell.path;
+  const url = new URL(strategyCallUrl);
+  url.searchParams.set("name", `${input.firstName} ${input.lastName}`);
+  url.searchParams.set("email", input.email);
+  const { utmSource, utmMedium, utmCampaign, utmContent, utmTerm } = input.attribution;
+  const utm = { utm_source: utmSource, utm_medium: utmMedium, utm_campaign: utmCampaign, utm_content: utmContent, utm_term: utmTerm };
+  for (const [key, value] of Object.entries(utm)) if (value) url.searchParams.set(key, value);
+  return url.toString();
+}
+
 /** Each question with its answer, for the admin list and the CRM note. */
 export function applicationAnswers(input: Partial<Application>): [string, string][] {
   return applicationSections
@@ -30,7 +54,7 @@ export function applicationAnswers(input: Partial<Application>): [string, string
 
 export function applicationNote(input: Application) {
   return [
-    "Mentorship application (webinar funnel)",
+    `Mentorship application (webinar funnel): ${qualifies(input) ? "QUALIFIED" : "NOT QUALIFIED"}`,
     `Name: ${input.firstName} ${input.lastName}`,
     `Email: ${input.email}`,
     `Phone: ${input.phone}`,

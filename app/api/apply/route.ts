@@ -1,5 +1,5 @@
 import { after, NextResponse } from "next/server";
-import { applicationSchema } from "@/lib/application/schema";
+import { applicationSchema, nextStepUrl } from "@/lib/application/schema";
 import { saveApplication, sendApplicationToCrm } from "@/lib/application/submit";
 import { hitRateLimit } from "@/lib/db/repo";
 import { isAllowedRequestOrigin } from "@/lib/env";
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         console.error("application_side_effects_failed", error instanceof Error ? error.message : "unknown");
       }),
     );
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, next: nextStepUrl(parsed.data) });
   } catch (error) {
     console.error("application_failed", error instanceof Error ? error.message : "unknown");
     return NextResponse.json({ error: "Your application could not be saved. Please try again." }, { status: 500 });

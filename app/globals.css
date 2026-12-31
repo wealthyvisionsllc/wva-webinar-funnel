@@ -787,6 +787,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .apply-section .field { clear: both; }
 .apply-help { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
+.options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 420px)); gap: 20px; margin: 32px 0 20px; }
+.option-card { padding: 28px; display: flex; flex-direction: column; align-items: flex-start; }
+.option-card h2 { font-size: 26px; margin: 0; }
+.option-card .cta { margin-top: auto; }
+.option-price { margin: 10px 0 0; color: var(--ink); font-size: 22px; font-weight: 700; }
+
 .register-page {
   min-height: 100vh;
   display: grid;

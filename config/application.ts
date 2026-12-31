@@ -1,16 +1,45 @@
 export const application = {
   eyebrow: "By application",
   title: "Apply for the Six-Month VIP Group Mentorship",
-  lede: "Tell us where you are and what you want to work on. If it looks like a fit, we will contact you to set up a strategy call.",
+  lede: "Answer a few questions about your trading. If the mentorship looks like a fit, you can book your strategy call right away.",
   steps: [
     ["Apply", "A few short questions. No payment."],
-    ["We review it", "We read your answers. We don't accept everyone."],
-    ["We talk", "If it looks like a fit, we contact you to arrange a call. Ask anything."],
+    ["See your next step", "We don't accept everyone. Your answers decide what we suggest."],
+    ["Book your call", "If it looks like a fit, choose a time that works for you. Ask anything."],
   ],
   submit: "Submit my application",
   contactNote: "By applying, you agree that we may email or call you about this application.",
   doneTitle: "Your application is in.",
-  doneBody: "Thank you. We will read your answers and contact you by email or phone if it looks like a fit.",
+  doneBody: "Thank you. Opening your next step...",
+  doneLink: "Continue",
+} as const;
+
+/** Where a qualified applicant books. Shared with the VSL funnel. */
+export const strategyCallUrl = "https://calendly.com/wealthyvisions/wva-trading-strategy-call";
+
+export const downsell = {
+  path: "/options",
+  eyebrow: "Application received",
+  title: "Thank you for applying.",
+  lede: "Based on your answers, the mentorship isn't the right fit today. You can still keep learning with us. Pick the option that suits you now.",
+  products: [
+    {
+      name: "Advanced Market Mastery Course",
+      price: "$1,000",
+      body: "Build your foundation first. Work through our advanced trading course on your own time.",
+      cta: "Get the course",
+      url: "https://whop.com/wealthy-visions-trading/advanced-market-mastery-course/",
+    },
+    {
+      name: "Live Trade Room",
+      price: "$50 per month",
+      body: "Stay close to the markets and the community in our live trade room.",
+      cta: "Join the trade room",
+      // Hidden until a public checkout link is set. Whop does not list this product.
+      url: "",
+    },
+  ],
+  note: "Futures and Forex trading involve substantial risk of loss. Our programs are education, not a promise of results.",
 } as const;
 
 /** The same questions and choices as the VSL funnel's application, so answers can be compared. */

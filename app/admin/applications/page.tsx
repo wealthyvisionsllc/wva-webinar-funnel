@@ -25,7 +25,7 @@ export default async function ApplicationsPage() {
       <p className="muted">{rows.length === LIMIT ? `The newest ${LIMIT} applications.` : "Newest first."}</p>
       {rows.length ? null : <p>No applications yet.</p>}
       {rows.map((row) => {
-        const item = (row.metadata || {}) as Partial<Application> & { crm?: string };
+        const item = (row.metadata || {}) as Partial<Application> & { crm?: string; qualified?: boolean };
         return (
           <article className="panel card" key={row.id}>
             <h2>
@@ -33,6 +33,9 @@ export default async function ApplicationsPage() {
                 {item.firstName} {item.lastName}
               </Link>
             </h2>
+            <p>
+              <strong>{item.qualified ? "Qualified: sent to book a call" : "Not qualified: sent to the downsell"}</strong>
+            </p>
             <p>
               {item.email} · {item.phone} · {formatEasternDateTime(row.created_at)}
             </p>

@@ -107,3 +107,7 @@ export async function upsertLead(input: {
   });
   return { ok: true as const, leadId: created.id as string, created: true };
 }
+
+export async function addLeadNote(leadId: string, note: string) {
+  await closeFetch("/activity/note/", { method: "POST", body: JSON.stringify({ lead_id: leadId, note }) });
+}

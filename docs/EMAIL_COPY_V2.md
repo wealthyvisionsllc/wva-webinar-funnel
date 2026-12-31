@@ -242,7 +242,7 @@ Abel
 # Part 2: after the webinar
 
 Replay links: `https://live.wealthyvisions.com/replay?utm_source=activecampaign&utm_medium=email&utm_campaign=web-N&utm_content=N`
-Apply links: `https://go.wealthyvisions.com/apply?utm_source=activecampaign&utm_medium=email&utm_campaign=web-N&utm_content=N`
+Apply links: `https://live.wealthyvisions.com/apply?utm_source=activecampaign&utm_medium=email&utm_campaign=web-N&utm_content=N`
 N matches the sequence and email number, as in the current drafts.
 
 ## 12. WEB-1, email 1: didn't attend

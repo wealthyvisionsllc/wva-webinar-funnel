@@ -1,6 +1,6 @@
 # Webinar funnel emails: new copy
 
-Status: approved by Abel. Emails 1 to 11 are live. In ActiveCampaign, emails 15, 22 and 25 still have their old body text, and emails 12, 15, 20, 22 and 25 still need their images removed. Email 20 also has its button below the signature.
+Status: approved by Abel. As checked in ActiveCampaign on December 31, 2026, every email is image-free except 22 and 25, which still have their old body text, images and an unlinked button (25 also shows prices). Email 15 has its old body text and no links. Email 12 leaves out the "If you only have a few minutes" paragraph, and email 20 has its button below the signature. WEB-1 to WEB-4 are switched on.
 
 - No email mentions the price of any offer.
 - Every email is text only: no logo, photos, icons or background images. One button at most.

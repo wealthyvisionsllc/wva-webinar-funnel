@@ -72,7 +72,7 @@ export async function classifySessionAttendance(sessionId: string) {
     const claim = `outcome_${registration.id}`;
     let claimed = false;
     try {
-      // First, so the follow-ups that the outcome tags start already know.
+      // Applicants are taken out of the sales follow-ups that these tags start.
       if (await hasApplied(contact.id)) tags.unshift(AC_TAGS.webinarApplied);
       claimed = await claimEvent({
         eventName: "webinar_outcome_tagged",

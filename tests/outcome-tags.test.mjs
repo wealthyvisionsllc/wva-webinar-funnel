@@ -10,7 +10,7 @@ registerHooks({
 });
 process.env.ACTIVECAMPAIGN_URL = "https://example.test";
 process.env.ACTIVECAMPAIGN_API_KEY = "test";
-const { AC_TAGS, AC_TAG_IDS, OUTCOME_TAGS, REENTRY_TAGS, markApplied, recordWebinarContact } = await import("../lib/integrations/activecampaign.ts");
+const { AC_TAGS, AC_TAG_IDS, OUTCOME_TAGS, REENTRY_TAGS, endApplicantFollowUps, markApplied, recordWebinarContact } = await import("../lib/integrations/activecampaign.ts");
 
 /** Stands in for ActiveCampaign. `started` lists tags that were newly added, which is what starts an automation. */
 function fakeActiveCampaign(t, initial, known = true) {
@@ -48,7 +48,6 @@ test("classifying the same session twice does not start the emails twice", async
 });
 
 test("applying tags the contact once, and later webinars never clear the tag", async (t) => {
-  AC_TAG_IDS[AC_TAGS.webinarApplied] ||= "150";
   const id = AC_TAG_IDS[AC_TAGS.webinarApplied];
   const ac = fakeActiveCampaign(t, ["129"]);
   await markApplied("pat@example.com");
@@ -61,4 +60,27 @@ test("applying does not add someone new to ActiveCampaign", async (t) => {
   const ac = fakeActiveCampaign(t, [], false);
   assert.equal(await markApplied("new@example.com"), false);
   assert.deepEqual(ac.started, []);
+});
+
+test("only applicants are taken out of the sales follow-ups, and a run that stays active is reported", async (t) => {
+  // The fake ignores the tag filter: contact 2 never applied. Run 30 refuses to end.
+  const runs = { 10: ["38", "1"], 20: ["39", "2"], 30: ["40", "3"], 40: ["37", "1"] };
+  const status = { 10: 1, 20: 1, 30: 1, 40: 1 };
+  t.mock.method(globalThis, "fetch", async (input, init = {}) => {
+    const url = new URL(input);
+    const path = url.pathname.replace("/api/3", "");
+    if (path === "/contactAutomations") {
+      const rows = Object.entries(runs).filter(([, [series]]) => series === url.searchParams.get("filters[seriesid]"));
+      return Response.json({ contactAutomations: rows.map(([id, [, contact]]) => ({ id, contact, status: "1" })) });
+    }
+    if (path.endsWith("/contactTags")) {
+      const applied = !path.startsWith("/contacts/2/");
+      return Response.json({ contactTags: [{ id: "1", tag: applied ? AC_TAG_IDS[AC_TAGS.webinarApplied] : "129" }] });
+    }
+    const id = path.split("/").pop();
+    if (init.method === "PUT" && id !== "30") status[id] = JSON.parse(init.body).contactAutomation.status;
+    return Response.json({ contactAutomation: { id, status: String(status[id]) } });
+  });
+  assert.deepEqual(await endApplicantFollowUps(), { ended: 1, failed: 1 });
+  assert.deepEqual(status, { 10: 2, 20: 1, 30: 1, 40: 1 });
 });

@@ -39,6 +39,7 @@ export const AC_TAG_IDS: Record<string, string> = {
   "webinar:remind-15m": "146",
   "webinar:live-now": "147",
   "webinar:nurture": "148",
+  "webinar:applied": "151",
 };
 
 export const AC_FIELD_IDS: Record<string, string> = {
@@ -263,7 +264,45 @@ export async function recordWebinarContact(input: {
   return { ok: true as const, contactId };
 }
 
-/** Follow-up automations check this tag before each email. Never adds a new contact. */
+/** Sales follow-ups that ask people to apply: left before the offer, saw the offer, clicked the replay. */
+const APPLY_FOLLOW_UPS = ["38", "39", "40"];
+
+type Run = { id: string; contact: string; status: string };
+
+/**
+ * Takes everyone tagged as an applicant out of the sales follow-ups and cancels
+ * their waiting emails. The first email waits at least three hours, so running this
+ * on a schedule also covers people who enter one after they applied.
+ */
+export async function endApplicantFollowUps() {
+  const result = { ended: 0, failed: 0 };
+  if (!acConfigured()) return result;
+  const tag = AC_TAG_IDS[AC_TAGS.webinarApplied];
+  for (const automation of APPLY_FOLLOW_UPS) {
+    const data = await ac(
+      `/contactAutomations?filters[seriesid]=${automation}&filters[status]=1&tags[]=${tag}&limit=100`,
+    );
+    for (const run of (data.contactAutomations as Run[] | undefined) || []) {
+      try {
+        // Checked again here so a filter that stops working can't end other people's emails.
+        if (!(await contactTagIds(run.contact)).includes(tag)) continue;
+        await ac(`/contactAutomations/${run.id}`, {
+          method: "PUT",
+          body: JSON.stringify({ contactAutomation: { status: 2, completed: true } }),
+        });
+        const after = (await ac(`/contactAutomations/${run.id}`)).contactAutomation as Run | undefined;
+        if (String(after?.status) !== "2") throw new Error(`run ${run.id} is still active`);
+        result.ended += 1;
+      } catch (error) {
+        result.failed += 1;
+        console.error("follow_up_end_failed", error instanceof Error ? error.message : "unknown");
+      }
+    }
+  }
+  return result;
+}
+
+/** Tags an applicant so their sales follow-ups end. Never adds a new contact. */
 export async function markApplied(email: string) {
   if (!acConfigured()) return false;
   const contact = await findContact(email);

@@ -4,7 +4,7 @@ export const company = {
   founder: "Abel Melendez",
   email: "abel@wealthyvisions.com",
   address: "7320 Buffaloe Rd #104, Raleigh, NC 27604, United States",
-  domain: "webinar.wealthyvisions.com",
+  domain: "live.wealthyvisions.com",
 } as const;
 
 export const brand = {

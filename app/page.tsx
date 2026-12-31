@@ -18,6 +18,9 @@ import { RegisterButton } from "@/components/registration/registration-context";
 import { SessionProvider } from "@/components/webinar/session-context";
 import { getPublicUpcoming } from "@/lib/db/repo";
 import { getPublishedContent } from "@/lib/content/published";
+import { pageCanonical } from "@/lib/seo";
+
+export const metadata = pageCanonical("/");
 
 async function HomeContent() {
   await connection();

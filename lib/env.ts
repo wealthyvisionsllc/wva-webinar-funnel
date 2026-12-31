@@ -1,5 +1,8 @@
 import { offer } from "@/config/app";
 
+export const officialSiteUrl = "https://live.wealthyvisions.com";
+export const officialSiteHost = "live.wealthyvisions.com";
+
 export function isProduction() {
   return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production";
 }
@@ -8,8 +11,26 @@ export function isDevelopmentRuntime() {
   return process.env.NODE_ENV !== "production" || process.env.ALLOW_DEV_ADAPTERS === "true";
 }
 
+function configuredSiteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+}
+
 export function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  if (process.env.VERCEL_ENV === "production") return officialSiteUrl;
+  return configuredSiteUrl() || "http://localhost:3000";
+}
+
+export function isAllowedRequestOrigin(originHeader: string | null, requestUrl: string) {
+  if (!originHeader) return true;
+  try {
+    const originHost = new URL(originHeader).host;
+    const requestHost = new URL(requestUrl).host;
+    if (originHost === requestHost) return true;
+    if (originHost === officialSiteHost) return true;
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 export function hasSupabase() {

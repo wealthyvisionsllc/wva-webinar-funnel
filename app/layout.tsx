@@ -18,10 +18,12 @@ export const metadata: Metadata = {
   },
   description:
     "Discover the three pillars of becoming a disciplined, independent trader through a structured, faith-centered approach.",
+  alternates: { canonical: "/" },
   openGraph: {
     title: "There's a Better Way to Approach Day Trading for Faith-Driven Individuals",
     description:
       "Discover the three pillars of becoming a disciplined, independent trader through a structured, faith-centered approach.",
+    url: "/",
     siteName: company.name,
     type: "website",
     images: [{ url: "/images/share.jpg", width: 1200, height: 630, alt: company.name }],

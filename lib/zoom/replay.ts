@@ -1,3 +1,5 @@
+import { siteUrl } from "@/lib/env";
+
 export type ZoomRecordingMeeting = {
   id?: string | number;
   uuid?: string;
@@ -43,5 +45,5 @@ export function selectLatestCompleted(meetings: ZoomRecordingMeeting[], meetingI
 export function replayPageUrl() {
   const configured = process.env.WEBINAR_REPLAY_URL || "";
   if (configured.startsWith("https://")) return configured;
-  return "";
+  return `${siteUrl()}/replay`;
 }

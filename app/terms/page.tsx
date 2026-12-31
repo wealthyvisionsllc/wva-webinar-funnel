@@ -1,7 +1,8 @@
 import { LegalPage } from "@/components/layout/legal-page";
 import { company } from "@/config/app";
+import { pageCanonical } from "@/lib/seo";
 
-export const metadata = { title: "Terms and Conditions" };
+export const metadata = { title: "Terms and Conditions", ...pageCanonical("/terms") };
 
 export default function TermsPage() {
   return (

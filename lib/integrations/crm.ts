@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/env";
 import { closeConfigured, upsertLead } from "@/lib/integrations/close";
 import type { Contact, WebinarRegistration, WebinarSession } from "@/types/funnel";
 
@@ -33,6 +34,9 @@ export async function syncRegistrationToCrm(input: {
             phone: input.contact.phone,
           },
           session: { id: input.session.id, start: input.session.scheduledStartAt },
+          funnelUrl: siteUrl(),
+          liveUrl: `${siteUrl()}/live`,
+          replayUrl: `${siteUrl()}/replay`,
         }),
         signal: AbortSignal.timeout(9000),
       });
@@ -48,7 +52,7 @@ export async function syncRegistrationToCrm(input: {
       email: input.contact.email,
       name: input.contact.firstName,
       phone: input.contact.phone || undefined,
-      description: `Webinar registration · Day Trading for Faith-Driven Individuals · ${input.session.scheduledStartAt}`,
+      description: `Webinar registration · Day Trading for Faith-Driven Individuals · ${input.session.scheduledStartAt} · ${siteUrl()}`,
       source: input.registration.utmSource || input.contact.originalSource || "webinar-funnel",
     });
     if (!result.ok) return { ok: false, provider: "close", skipped: result.skipped, error: result.error };

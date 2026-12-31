@@ -8,6 +8,7 @@ import {
   scheduleReminders,
   upsertContact,
 } from "@/lib/db/repo";
+import { isAllowedRequestOrigin } from "@/lib/env";
 import { completeRegistrationSideEffects } from "@/lib/registration/complete";
 import { normalizePhone, registrationSchema } from "@/lib/validation";
 import { isRegistrationOpen } from "@/lib/webinar/schedule";
@@ -18,8 +19,7 @@ function clientIp(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const origin = request.headers.get("origin");
-    if (origin && new URL(origin).host !== new URL(request.url).host) {
+    if (!isAllowedRequestOrigin(request.headers.get("origin"), request.url)) {
       return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
     }
 

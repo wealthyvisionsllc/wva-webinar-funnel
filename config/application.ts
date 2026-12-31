@@ -20,8 +20,8 @@ export const strategyCallUrl = "https://calendly.com/wealthyvisions/wva-trading-
 export const downsell = {
   path: "/options",
   eyebrow: "Application received",
-  title: "Thank you for applying.",
-  lede: "Based on your answers, the mentorship isn't the right fit today. You can still learn with us, starting with our course.",
+  title: "Your best next step is our course.",
+  lede: "Thank you for applying. Based on your answers, the Advanced Market Mastery Course is the best route for you to take right now.",
   product: {
     name: "Advanced Market Mastery Course",
     price: "$1,000",

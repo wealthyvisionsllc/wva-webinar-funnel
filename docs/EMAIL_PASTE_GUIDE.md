@@ -9,10 +9,10 @@ Join button link: `%WEBINAR_JOIN_URL%`. Calendar button link: `%WEBINAR_CALENDAR
 
 | Order | Email | Copy | What's wrong now | Open |
 |---|---|---|---|---|
-| 1 | 15-minute reminder | #7 | No join button and no link | https://wealthyvisionsllc.activehosted.com/campaign/292/designer |
-| 2 | Confirmation | #1 | Still the old body. New preview line only | https://wealthyvisionsllc.activehosted.com/campaign/288/designer |
-| 3 | We're live | #9 | Unchanged, all old copy | https://wealthyvisionsllc.activehosted.com/campaign/293/designer |
-| 4 | 1-hour reminder | #6 | Button works. Missing "Protect this one. You signed up for a reason.", the written link, "Abel", and the new subject and preview | https://wealthyvisionsllc.activehosted.com/campaign/291/designer |
+| 1 | Confirmation | #1 | Still the old body, but the preview promises "one small assignment". Subject and preview are done | https://wealthyvisionsllc.activehosted.com/campaign/288/designer |
+| 2 | 15-minute reminder | #7 | Old version restored, join button works. Body wrongly says "Webinar starts now". Subject and preview are done | https://wealthyvisionsllc.activehosted.com/campaign/292/designer |
+| 3 | We're live | #9 | Old body and photos. Subject and preview are done | https://wealthyvisionsllc.activehosted.com/campaign/293/designer |
+| 4 | 1-hour reminder | #6 | Button works. Missing "Protect this one. You signed up for a reason.", the written link, and "Abel". Subject and preview are done | https://wealthyvisionsllc.activehosted.com/campaign/291/designer |
 | 5 | 24-hour reminder | #4 | Missing the three bullets, the "Tell your family" lines, the written link and "Abel". Button says "Join now" | https://wealthyvisionsllc.activehosted.com/campaign/289/designer |
 | - | 3-hour reminder | #5 | Done. Nothing to do | |
 
@@ -38,7 +38,7 @@ Both automations are on, so check each email before saving it.
 | Email | Copy | What's wrong now | Open |
 |---|---|---|---|
 | Playbook | #11 | First line is new, the rest is the old "Basics course" text, and the button goes nowhere | https://wealthyvisionsllc.activehosted.com/campaign/296/designer |
-| Nurture 1 | #2 | Unchanged, and the buttons go nowhere | https://wealthyvisionsllc.activehosted.com/campaign/294/designer |
+| Nurture 1 | #2 | Old body, and the buttons go nowhere. Subject and preview are done | https://wealthyvisionsllc.activehosted.com/campaign/294/designer |
 | Nurture 2 | #3 | Nearly done. Replace the first paragraph with "%FIRSTNAME%, grab something to write with. Three questions:" | https://wealthyvisionsllc.activehosted.com/campaign/295/designer |
 
 The 14 after-webinar emails (#12 to #25) can wait until after these.

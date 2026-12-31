@@ -80,7 +80,10 @@ export async function POST(request: Request) {
   const patch: Record<string, unknown> = {};
   if (input.title) patch.title = input.title;
   if (input.durationMinutes) patch.duration_minutes = input.durationMinutes;
-  if (typeof input.replayEnabled === "boolean") patch.replay_enabled = input.replayEnabled;
+  if (typeof input.replayEnabled === "boolean") {
+    patch.replay_enabled = input.replayEnabled;
+    patch.replay_published = input.replayEnabled && Boolean(current.replayShareUrl);
+  }
   if (typeof input.replayUrl === "string") patch.replay_url = input.replayUrl || null;
   if (typeof input.joinUrl === "string") {
     patch.secure_access_configuration = {

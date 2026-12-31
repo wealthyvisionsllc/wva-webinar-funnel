@@ -229,6 +229,31 @@ export async function recordEvent(input: {
   if (error && error.code !== "23505") throw error;
 }
 
+/** Records a one-time event. False when it was already recorded, even by a parallel request. */
+export async function claimEvent(input: {
+  eventName: string;
+  eventId: string;
+  contactId: string;
+  webinarRegistrationId: string;
+}) {
+  const db = getAdminDb();
+  const { error } = await db.from("funnel_events").insert({
+    event_name: input.eventName,
+    event_id: input.eventId,
+    contact_id: input.contactId,
+    webinar_registration_id: input.webinarRegistrationId,
+  });
+  if (error?.code === "23505") return false;
+  if (error) throw error;
+  return true;
+}
+
+export async function releaseEvent(eventId: string) {
+  const db = getAdminDb();
+  const { error } = await db.from("funnel_events").delete().eq("event_id", eventId);
+  if (error) throw error;
+}
+
 export async function scheduleReminders(registration: WebinarRegistration, session: WebinarSession, emailConsent: boolean, smsConsent: boolean) {
   const db = getAdminDb();
   const start = new Date(session.scheduledStartAt).getTime();

@@ -1,43 +1,19 @@
 import { connection } from "next/server";
 import { webinarDefaults } from "@/config/app";
 import { listSessions } from "@/lib/db/repo";
-import { shareUrlWithPasscode } from "@/lib/zoom/replay";
+import { sessionReplay } from "@/lib/zoom/recordings";
 
 export async function GET() {
   await connection();
   const sessions = await listSessions();
-  const published = [...sessions]
-    .reverse()
-    .find(
-      (session) =>
-        session.replayPublished &&
-        (session.replayShareUrl || session.replayUrl) &&
-        (!session.replayExpiresAt || new Date(session.replayExpiresAt) > new Date()),
-    );
-  if (published) {
+  for (const session of [...sessions].reverse()) {
+    const replay = sessionReplay(session);
+    if (!replay) continue;
     return Response.json({
       available: true,
-      url: shareUrlWithPasscode(published.replayShareUrl || published.replayUrl || "", published.replayPasscode || ""),
+      ...replay,
       title: webinarDefaults.title,
-      sessionDate: published.scheduledStartAt,
-      passcode: published.replayPasscode,
-    });
-  }
-
-  const previous = [...sessions]
-    .reverse()
-    .find(
-      (session) =>
-        session.replayEnabled &&
-        session.replayUrl &&
-        (!session.replayExpiresAt || new Date(session.replayExpiresAt) > new Date()),
-    );
-  if (previous) {
-    return Response.json({
-      available: true,
-      url: previous.replayUrl,
-      title: webinarDefaults.title,
-      sessionDate: previous.scheduledStartAt,
+      sessionDate: session.scheduledStartAt,
     });
   }
 

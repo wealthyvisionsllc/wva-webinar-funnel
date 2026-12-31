@@ -3,7 +3,7 @@ import { siteUrl } from "@/lib/env";
 import { replayPageUrl } from "@/lib/zoom/replay";
 import { getAdminDb } from "@/lib/db/client";
 import { updateContact, updateRegistration } from "@/lib/db/repo";
-import { AC_TAGS, isClientContact, recordWebinarContact } from "@/lib/integrations/activecampaign";
+import { AC_TAGS, REENTRY_TAGS, isClientContact, recordWebinarContact } from "@/lib/integrations/activecampaign";
 import { syncRegistrationToCrm } from "@/lib/integrations/crm";
 import { registerZoomAttendee } from "@/lib/integrations/zoom";
 import { formatEasternDateTime } from "@/lib/webinar/timezone";
@@ -75,7 +75,7 @@ export async function completeRegistrationSideEffects(input: {
       firstName: contact.firstName,
       phone: contact.phone || undefined,
       subscribe: true,
-      reenter: true,
+      clearTags: REENTRY_TAGS,
       tags: [],
       fields: {
         first_utm_source: contact.originalUtmSource || "",

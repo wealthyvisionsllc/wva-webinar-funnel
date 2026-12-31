@@ -26,12 +26,11 @@ export async function runWebinarJobs() {
     console.error("replay_publish_failed", error instanceof Error ? error.message : "unknown");
   }
 
-  let followUps: Awaited<ReturnType<typeof endApplicantFollowUps>> | "failed" = "failed";
-  try {
-    followUps = await endApplicantFollowUps();
-  } catch (error) {
-    console.error("follow_up_check_failed", error instanceof Error ? error.message : "unknown");
-  }
+  const followUps = await endApplicantFollowUps().catch((error) => {
+    const message = error instanceof Error ? error.message : "unknown";
+    console.error("follow_up_check_failed", message);
+    return { errors: [message] };
+  });
 
   return { ok: true, enabled: true, sessions: sessions.length, classified: classified.length, published, followUps };
 }

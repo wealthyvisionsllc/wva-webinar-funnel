@@ -267,46 +267,62 @@ export async function recordWebinarContact(input: {
 /** Sales follow-ups that ask people to apply: left before the offer, saw the offer, clicked the replay. */
 const APPLY_FOLLOW_UPS = ["38", "39", "40"];
 
-type Run = { id: string; contact: string; status: string };
+type Run = { id: string; automation: string; status: string };
+
+/** Ends one applicant's sales follow-ups and cancels their waiting emails. */
+async function endFollowUps(contactId: string) {
+  const data = await ac(`/contacts/${contactId}/contactAutomations?limit=2500`);
+  const runs = ((data.contactAutomations as Run[] | undefined) || []).filter(
+    (run) => APPLY_FOLLOW_UPS.includes(String(run.automation)) && String(run.status) === "1",
+  );
+  // Checked here so a contact search that ignores its filter can't end other people's emails.
+  if (!runs.length || !(await contactTagIds(contactId)).includes(AC_TAG_IDS[AC_TAGS.webinarApplied])) return 0;
+  for (const run of runs) {
+    await ac(`/contactAutomations/${run.id}`, {
+      method: "PUT",
+      body: JSON.stringify({ contactAutomation: { status: 2, completed: true } }),
+    });
+    const after = (await ac(`/contactAutomations/${run.id}`)).contactAutomation as Run | undefined;
+    if (String(after?.status) !== "2") throw new Error(`Follow-up run ${run.id} is still active`);
+  }
+  return runs.length;
+}
 
 /**
- * Takes everyone tagged as an applicant out of the sales follow-ups and cancels
- * their waiting emails. The first email waits at least three hours, so running this
- * on a schedule also covers people who enter one after they applied.
+ * Checks everyone tagged as an applicant. The first follow-up email waits at least
+ * three hours, so running this on a schedule covers people who enter one after they applied.
  */
 export async function endApplicantFollowUps() {
-  const result = { ended: 0, failed: 0 };
+  const result = { checked: 0, ended: 0, errors: [] as string[] };
   if (!acConfigured()) return result;
-  const tag = AC_TAG_IDS[AC_TAGS.webinarApplied];
-  for (const automation of APPLY_FOLLOW_UPS) {
+  const pageSize = 100;
+  for (let offset = 0; ; offset += pageSize) {
     const data = await ac(
-      `/contactAutomations?filters[seriesid]=${automation}&filters[status]=1&tags[]=${tag}&limit=100`,
+      `/contacts?tagid=${AC_TAG_IDS[AC_TAGS.webinarApplied]}&status=-1&limit=${pageSize}&offset=${offset}`,
     );
-    for (const run of (data.contactAutomations as Run[] | undefined) || []) {
+    const contacts = (data.contacts as { id: string }[] | undefined) || [];
+    for (const contact of contacts) {
+      result.checked += 1;
       try {
-        // Checked again here so a filter that stops working can't end other people's emails.
-        if (!(await contactTagIds(run.contact)).includes(tag)) continue;
-        await ac(`/contactAutomations/${run.id}`, {
-          method: "PUT",
-          body: JSON.stringify({ contactAutomation: { status: 2, completed: true } }),
-        });
-        const after = (await ac(`/contactAutomations/${run.id}`)).contactAutomation as Run | undefined;
-        if (String(after?.status) !== "2") throw new Error(`run ${run.id} is still active`);
-        result.ended += 1;
+        result.ended += await endFollowUps(contact.id);
       } catch (error) {
-        result.failed += 1;
-        console.error("follow_up_end_failed", error instanceof Error ? error.message : "unknown");
+        const message = error instanceof Error ? error.message : "unknown";
+        console.error("follow_up_end_failed", message);
+        result.errors.push(message);
       }
     }
+    if (contacts.length < pageSize) return result;
   }
-  return result;
 }
 
 /** Tags an applicant so their sales follow-ups end. Never adds a new contact. */
 export async function markApplied(email: string) {
   if (!acConfigured()) return false;
   const contact = await findContact(email);
-  return contact ? addTag(contact.id, AC_TAGS.webinarApplied) : false;
+  if (!contact) return false;
+  await addTag(contact.id, AC_TAGS.webinarApplied);
+  await endFollowUps(contact.id);
+  return true;
 }
 
 export async function reenterConfirmation(email: string) {

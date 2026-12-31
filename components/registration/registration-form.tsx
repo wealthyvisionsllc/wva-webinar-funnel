@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { consent } from "@/config/app";
 import { trackLead } from "@/lib/analytics/pixels";
+import { registrationAttribution } from "@/lib/registration-attribution";
 import { registrationSchema, type RegistrationInput } from "@/lib/validation";
 
 export function RegistrationForm() {
@@ -26,21 +27,12 @@ export function RegistrationForm() {
 
   async function onSubmit(values: RegistrationInput) {
     setServerError("");
-    const params = new URLSearchParams(window.location.search);
     const response = await fetch("/api/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...values,
-        attribution: {
-          utmSource: params.get("utm_source") || undefined,
-          utmMedium: params.get("utm_medium") || undefined,
-          utmCampaign: params.get("utm_campaign") || undefined,
-          utmContent: params.get("utm_content") || undefined,
-          utmTerm: params.get("utm_term") || undefined,
-          landingPage: window.location.pathname,
-          referrer: document.referrer || undefined,
-        },
+        attribution: registrationAttribution(window.location.search, window.location.pathname, document.referrer),
       }),
     });
     const data = await response.json();

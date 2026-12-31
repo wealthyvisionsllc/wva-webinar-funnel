@@ -1,6 +1,6 @@
 # Webinar funnel emails: new copy
 
-Status: approved by Abel. As checked in ActiveCampaign on December 31, 2026, every email is image-free except 22 and 25, which still have their old body text, images and an unlinked button (25 also shows prices). Email 15 has its old body text and no links. Email 12 leaves out the "If you only have a few minutes" paragraph, and email 20 has its button below the signature. WEB-1 to WEB-4 are switched on.
+Status: approved by Abel, checked in ActiveCampaign on December 31, 2026. The ActiveCampaign plan allows 5 steps per automation, counting the trigger, so each follow-up sequence sends two emails: WEB-1 sends 12 and 13, WEB-2 sends 16 and 18, WEB-3 sends 19 and 20, WEB-4 sends 23 and 24. Abel removed 14, 15, 17, 21, 22 and 25 on purpose; their copy is kept here for later. All sequences are switched on, but nothing on the site adds people to WEB-4 yet.
 
 - No email mentions the price of any offer.
 - Every email is text only: no logo, photos, icons or background images. One button at most.

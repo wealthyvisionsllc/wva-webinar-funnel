@@ -83,7 +83,10 @@ function SessionCard({
   const [startLocal, setStartLocal] = useState(toDateTimeLocalValue(session.scheduledStartAt, session.timezone));
   const [durationMinutes, setDurationMinutes] = useState(session.durationMinutes);
   const [cutoffMinutes, setCutoffMinutes] = useState(0);
-  const [replayEnabled, setReplayEnabled] = useState(session.replayEnabled);
+  // Null until the box is clicked, so saving another field from a page opened
+  // before the replay went out does not take it down again.
+  const [replayChoice, setReplayChoice] = useState<boolean | null>(null);
+  const replayEnabled = replayChoice ?? (session.replayEnabled || session.replayPublished);
   const [replayUrl, setReplayUrl] = useState(session.replayUrl || "");
   const [joinUrl, setJoinUrl] = useState(
     typeof session.secureAccessConfiguration?.attendeeJoinUrl === "string"
@@ -109,7 +112,7 @@ function SessionCard({
             startLocal: rescheduled ? startLocal : undefined,
             durationMinutes,
             cutoffMinutes,
-            replayEnabled,
+            replayEnabled: replayChoice ?? undefined,
             replayUrl,
             joinUrl,
             confirm: rescheduled,
@@ -133,11 +136,20 @@ function SessionCard({
           <input value={joinUrl} onChange={(event) => setJoinUrl(event.target.value)} placeholder="https://" />
         </label>
         <label className="check">
-          <input type="checkbox" checked={replayEnabled} onChange={(event) => setReplayEnabled(event.target.checked)} />
-          <span>Enable replay</span>
+          <input type="checkbox" checked={replayEnabled} onChange={(event) => setReplayChoice(event.target.checked)} />
+          <span>Show replay</span>
         </label>
+        <p className="muted">
+          {session.replayShareUrl ? (
+            <a href={session.replayShareUrl} target="_blank" rel="noreferrer">
+              Zoom recording found
+            </a>
+          ) : (
+            "The Zoom recording is published automatically once Zoom finishes it."
+          )}
+        </p>
         <label className="field">
-          Replay URL
+          Replay URL (optional, used instead of the Zoom recording)
           <input value={replayUrl} onChange={(event) => setReplayUrl(event.target.value)} placeholder="https://" />
         </label>
         <button className="cta" type="submit">

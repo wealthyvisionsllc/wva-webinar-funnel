@@ -57,6 +57,8 @@ On every registration, including a new Sunday:
 3. Add `webinar:registered` (127) to re-enter confirmation.
 4. Add only the reminder/nurture tags that are still eligible.
 
+The outcome tags (128, 129, 131, 132, 142) are cleared when the contact's next session is classified, just before the new outcome is added. This lets someone who misses two webinars get the no-show emails both times.
+
 ## Automations to keep inactive
 
 | ID | Name | Trigger | Wait | Send | Exit / suppression |

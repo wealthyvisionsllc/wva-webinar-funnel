@@ -63,6 +63,7 @@ export function mapSession(row: Row): WebinarSession {
     replayPublished: bool(row.replay_published),
     replayShareUrl: str(row.replay_share_url),
     replayPasscode: str(row.replay_passcode),
+    replayReadyAt: str(row.replay_ready_at),
     overrideKind: (row.override_kind as WebinarSession["overrideKind"]) || "none",
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),

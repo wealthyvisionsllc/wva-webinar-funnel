@@ -2,6 +2,7 @@
 
 Status: waiting for Abel's approval. Nothing here is in ActiveCampaign yet.
 
+- No email mentions the price of any offer.
 - Every email is text only: no logo, photos, icons or background images. One button at most.
 - Abel has been trading since 2015 and teaching since 2019.
 - Words in `%PERCENT_SIGNS%` are filled in by ActiveCampaign for each person.
@@ -165,7 +166,25 @@ Your personal link: %WEBINAR_JOIN_URL%
 
 Abel
 
-## 8. Live now (WEB-LIVE)
+## 8. 5-minute warning (new, added to WEB-R15)
+
+Sends 10 minutes after the 15-minute reminder.
+
+**Subject:** 5 minutes, %FIRSTNAME%
+**Preview:** The room is about to open. Here's your link.
+
+%FIRSTNAME%, 5 minutes.
+
+Water. Notebook. Your one question. That's all you need.
+
+Button: **Join the masterclass** → `%WEBINAR_JOIN_URL%`
+
+Your personal link: %WEBINAR_JOIN_URL%
+
+See you in there,
+Abel
+
+## 9. Live now (WEB-LIVE)
 
 **Subject:** We're live. Come on in.
 **Preview:** We're just getting started.
@@ -180,7 +199,26 @@ Your personal link: %WEBINAR_JOIN_URL%
 
 Abel
 
-## 9. Playbook buyer (WEB-27)
+## 10. 15 minutes after the start (new, added to WEB-LIVE)
+
+Sends 15 minutes after the "we're live" email.
+
+**Subject:** There's still time to join us
+**Preview:** We're 15 minutes in. You can still catch the rest.
+
+%FIRSTNAME%, we started about 15 minutes ago, and there's still plenty ahead.
+
+If dinner ran long or the kids needed you, come in now. You don't have to apologize or catch up. Sit down, open your notebook and start from where we are.
+
+Button: **Join us now** → `%WEBINAR_JOIN_URL%`
+
+Your personal link: %WEBINAR_JOIN_URL%
+
+Already in the room with us? Ignore this and stay right where you are.
+
+Abel
+
+## 11. Playbook buyer (WEB-27)
 
 **Subject:** Your ICE Method Playbook is ready
 **Preview:** Open it here, and start with one step.
@@ -207,7 +245,7 @@ Replay links: `https://live.wealthyvisions.com/replay?utm_source=activecampaign&
 Apply links: `https://go.wealthyvisions.com/apply?utm_source=activecampaign&utm_medium=email&utm_campaign=web-N&utm_content=N`
 N matches the sequence and email number, as in the current drafts.
 
-## 10. WEB-1, email 1: didn't attend
+## 12. WEB-1, email 1: didn't attend
 
 **Subject:** I saved you a seat, %FIRSTNAME%
 **Preview:** Life happens. The replay is here.
@@ -224,7 +262,7 @@ If you only have a few minutes, listen for this: why a liquidity sweep, on its o
 
 Abel
 
-## 11. WEB-1, email 2
+## 13. WEB-1, email 2
 
 **Subject:** "I'll watch it this weekend"
 **Preview:** I used to say that too.
@@ -243,7 +281,7 @@ Would you rather be there live? Save a seat for the next one: https://live.wealt
 
 Abel
 
-## 12. WEB-1, email 3
+## 14. WEB-1, email 3
 
 **Subject:** The most expensive win you'll ever have
 **Preview:** It's the one you got by breaking your rules.
@@ -268,7 +306,7 @@ Button: **Watch the replay** → replay link
 
 Abel
 
-## 13. WEB-1, email 4
+## 15. WEB-1, email 4
 
 **Subject:** Last note about the replay
 **Preview:** Three doors. Pick one, or none.
@@ -279,13 +317,13 @@ Abel
 
 **Come live.** Save a seat for the next masterclass: https://live.wealthyvisions.com/
 
-**Get help.** If you already know you want structure and accountability, our Six-Month VIP Group Mentorship is $2,499 and starts with a short application: apply link
+**Get help.** If you already know you want structure and accountability, our Six-Month VIP Group Mentorship starts with a short application: apply link
 
 Not ready for any of them? That's fine. You'll still get my trading notes.
 
 Abel
 
-## 14. WEB-2, email 1: left before the end
+## 16. WEB-2, email 1: left before the end
 
 **Subject:** You left right before this part
 **Preview:** Here's what you missed, and where to find it.
@@ -302,7 +340,7 @@ Question about something you saw? Reply and ask me.
 
 Abel
 
-## 15. WEB-2, email 2
+## 17. WEB-2, email 2
 
 **Subject:** "I think" vs. "the market showed me"
 **Preview:** One of these is a prediction. The other is a reason.
@@ -329,15 +367,14 @@ Button: **See it on the replay** → replay link
 
 Abel
 
-## 16. WEB-2, email 3
+## 18. WEB-2, email 3
 
 **Subject:** What I shared after you left
-**Preview:** The program, the price, and who it isn't for.
+**Preview:** The program, how it works, and who it isn't for.
 
 %FIRSTNAME%, here's the plain version of what I covered at the end.
 
 **The program:** Six-Month VIP Group Mentorship.
-**The investment:** $2,499.
 **The focus:** one process, the ICE Method, practiced until it's yours. Daily routines. Honest trade reviews. A faith-driven community that will tell you the truth.
 
 **It's not for you if** you want signals to copy, fast money or a guarantee. I can't promise profits, and I'd be careful with anyone who does.
@@ -350,7 +387,7 @@ Button: **See if it's a fit** → apply link
 
 Abel
 
-## 17. WEB-3, email 1: stayed for the offer, didn't apply
+## 19. WEB-3, email 1: stayed for the offer, didn't apply
 
 **Subject:** What's holding you back, %FIRSTNAME%?
 **Preview:** I have a few guesses. They're all fair.
@@ -360,7 +397,7 @@ Abel
 You also didn't apply, and I'd guess there's a good reason:
 
 "I've paid for trading education before and got burned."
-"$2,499 is real money for my family."
+"That's real money for my family."
 "I want to see if I can do this on my own first."
 
 Those are fair. I'd want answers too.
@@ -373,7 +410,7 @@ Or just hit reply and tell me which one it is. I read these.
 
 Abel
 
-## 18. WEB-3, email 2
+## 20. WEB-3, email 2
 
 **Subject:** It's rarely the strategy
 **Preview:** What I've noticed since I started teaching in 2019.
@@ -392,7 +429,7 @@ Button: **Apply for mentorship** → apply link
 
 Abel
 
-## 19. WEB-3, email 3
+## 21. WEB-3, email 3
 
 **Subject:** The loss you didn't tell anyone about
 **Preview:** Proverbs 15:22 has something to say about it.
@@ -407,13 +444,13 @@ Stewardship is about more than your account balance. It's your time, your peace 
 
 Mentorship can't guarantee profits. Nothing can. It can give you a framework, honest counsel and people who'll notice when you go quiet.
 
-If you're ready for that, the application is here. VIP Group Mentorship is $2,499 for six months.
+If you're ready for that, the application is here. VIP Group Mentorship runs for six months.
 
 Button: **Stop trading alone** → apply link
 
 Abel
 
-## 20. WEB-3, email 4
+## 22. WEB-3, email 4
 
 **Subject:** I'll leave this with you
 **Preview:** No countdown. No pressure.
@@ -432,7 +469,7 @@ Button: **I'm ready to apply** → apply link
 
 Abel
 
-## 21. WEB-4, email 1: opened the replay
+## 23. WEB-4, email 1: opened the replay
 
 **Subject:** What stood out to you?
 **Preview:** Hit reply. One sentence is enough.
@@ -445,13 +482,13 @@ Simple to say. Much harder when price is moving.
 
 Reply and tell me what stuck, or ask me about anything I showed on the charts.
 
-And if you watched it and thought, "I need someone to help me actually do this," here's the application for our Six-Month VIP Group Mentorship ($2,499).
+And if you watched it and thought, "I need someone to help me actually do this," here's the application for our Six-Month VIP Group Mentorship.
 
 Button: **Apply for mentorship** → apply link
 
 Abel
 
-## 22. WEB-4, email 2
+## 24. WEB-4, email 2
 
 **Subject:** Monday morning is the real test
 **Preview:** Replays are calm. Live candles aren't.
@@ -464,13 +501,13 @@ You have about three seconds. What you do next has very little to do with what y
 
 You can practice alone. Or you can practice where your trades get reviewed, your questions get answered live, and someone notices when you skip a step.
 
-That's what the Six-Month VIP Group Mentorship is for. It's $2,499, and it starts with a short application.
+That's what the Six-Month VIP Group Mentorship is for. It starts with a short application.
 
 Button: **See if it's a fit** → apply link
 
 Abel
 
-## 23. WEB-4, email 3
+## 25. WEB-4, email 3
 
 **Subject:** Two honest options
 **Preview:** Pick the one that fits your life right now.
@@ -478,10 +515,10 @@ Abel
 %FIRSTNAME%, you've seen the process. Here are two good ways to keep going.
 
 **You want someone in your corner.**
-Six-Month VIP Group Mentorship: direct guidance, weekly accountability and a clear roadmap. $2,499, by application: apply link
+Six-Month VIP Group Mentorship: direct guidance, weekly accountability and a clear roadmap. By application: apply link
 
 **You want to build your foundation first.**
-WVA Basics Trading Course, $49: https://whop.com/checkout/plan_O1f89sOLNYUld
+WVA Basics Trading Course: https://whop.com/checkout/plan_O1f89sOLNYUld
 Free community: https://whop.com/wealthy-visions-academy/free-community1/
 
 Neither one is "less serious." The wrong choice is trying a little of everything and finishing none of it.

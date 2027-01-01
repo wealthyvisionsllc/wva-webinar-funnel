@@ -17,7 +17,8 @@ The standard for all Wealthy Visions Academy copy, set by Abel on December 31, 2
 ## Decisions for this funnel
 
 - Abel found trading in 2015 and has taught since 2019.
-- Speak to all traders. Faith is who the community is, not a requirement to join.
+- Lead with faith-driven traders in the headline. Everyone is still welcome, and the FAQ says so.
+- Never suggest that faith, or trusting the plan, leads to profit.
 - Emails never mention offer prices and have no images.
 - The application questions stay as they are, at Abel's request.
 

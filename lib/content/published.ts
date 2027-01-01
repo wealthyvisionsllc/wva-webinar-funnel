@@ -46,16 +46,19 @@ const staleHeroTitles = new Set([
   "A Better Approach to Day Trading",
   "Learn A Better Approach to Day Trading",
   "There's a Better Way to Approach Day Trading",
+  "You Know Your Trading Rules.",
 ]);
 const staleHeroAccents = new Set([
   "for Adults With Real Responsibilities.",
   "for Adults With Real Responsibilities",
   "for Faith-Driven Individuals.",
   "for Faith-Driven Individuals",
+  "So Why Do You Keep Breaking Them?",
 ]);
 const staleHeroBodies = new Set([
   "Discover the three pillars of becoming a disciplined, independent trader and how to develop them through a structured, faith-centered approach — regardless of your current level of experience.",
   "A free live masterclass for traders with jobs, families and real responsibilities. See the three checks I use before entering any trade: Identify, Confirm, Execute.",
+  "A free live masterclass for traders with jobs, families and real responsibilities. Learn the ICE Method: a three-step process for deciding when to enter and when to stay out.",
 ]);
 // Saving any setting in the admin stores every field, so old FAQs can be saved without being edited.
 const staleFaqAnswers = new Set([

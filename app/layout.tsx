@@ -13,16 +13,16 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-display", display: "
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "You Know Your Trading Rules. So Why Do You Keep Breaking Them? | Wealthy Visions Academy",
+    default: "You Live by Faith. Now Trade With a Plan You Can Believe In. | Wealthy Visions Academy",
     template: `%s | ${company.name}`,
   },
   description:
-    "A free live masterclass for traders with jobs, families and real responsibilities. Learn a three-step process for deciding when to enter and when to stay out.",
+    "A free live masterclass for faith-driven traders with jobs, families and real responsibilities. Learn a three-step process for deciding when to enter and when to stay out.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "You Know Your Trading Rules. So Why Do You Keep Breaking Them?",
+    title: "You Live by Faith. Now Trade With a Plan You Can Believe In.",
     description:
-      "A free live masterclass for traders with jobs, families and real responsibilities. Learn a three-step process for deciding when to enter and when to stay out.",
+      "A free live masterclass for faith-driven traders with jobs, families and real responsibilities. Learn a three-step process for deciding when to enter and when to stay out.",
     url: "/",
     siteName: company.name,
     type: "website",

@@ -9,9 +9,9 @@ export const landing = {
   ],
   hero: {
     eyebrow: "Free live masterclass",
-    title: "You Know Your Trading Rules.",
-    accent: "So Why Do You Keep Breaking Them?",
-    body: "A free live masterclass for traders with jobs, families and real responsibilities. Learn the ICE Method: a three-step process for deciding when to enter and when to stay out.",
+    title: "You Live by Faith.",
+    accent: "Now Trade With a Plan You Can Believe In.",
+    body: "You know your trading rules, but you still break them. In this free live masterclass for faith-driven traders, learn the ICE Method: a three-step process for deciding when to enter and when to stay out.",
     community: "",
     cta: "Reserve My Free Seat",
     note: "",
@@ -191,7 +191,7 @@ export const landing = {
       "You're new and don't know where to start, or you know your rules and still break them.",
       "You want to make your own trading decisions.",
       "You're coachable and willing to practice.",
-      "Your job and family come first.",
+      "Your faith, family and job come before trading.",
       "You take responsibility for your decisions.",
     ],
     no: [

@@ -1,18 +1,22 @@
-import { AC_TAGS, recordWebinarContact } from "@/lib/integrations/activecampaign";
+import { AC_TAGS, OUTCOME_TAGS, recordWebinarContact } from "@/lib/integrations/activecampaign";
 import {
+  claimEvent,
   closeOpenAttendanceInterval,
   findRegistrationForZoom,
   findSessionByZoom,
   getContactById,
   getSession,
+  hasApplied,
   listAttendanceIntervals,
   listRegistrationsForSession,
   recordAttendanceInterval,
+  releaseEvent,
   updateRegistration,
   updateSession,
 } from "@/lib/db/repo";
-import { latestCompletedRecording, zoomMeetingId } from "@/lib/integrations/zoom";
+import { zoomMeetingId } from "@/lib/integrations/zoom";
 import { normalizeEmail } from "@/lib/identity";
+import { publishReadyReplays } from "@/lib/zoom/replay";
 
 type ZoomBody = {
   event?: string;
@@ -59,18 +63,33 @@ export async function classifySessionAttendance(sessionId: string) {
       reached_offer: reached,
     });
     if (!contact) continue;
-    const tags = attended
+    const tags: string[] = attended
       ? [AC_TAGS.webinarAttended, ...(reached ? [AC_TAGS.webinarOffer] : offerAt > 0 ? [AC_TAGS.webinarLeftBeforeOffer] : [])]
       : [AC_TAGS.webinarNoShow];
+    // ActiveCampaign only starts a follow-up when its tag is newly added, so drop
+    // last time's outcome. Zoom and the scheduled job can both classify a session.
+    // Only the first one clears, or the follow-ups would start twice.
+    const claim = `outcome_${registration.id}`;
+    let claimed = false;
     try {
+      // Applicants are taken out of the sales follow-ups that these tags start.
+      if (await hasApplied(contact.id)) tags.unshift(AC_TAGS.webinarApplied);
+      claimed = await claimEvent({
+        eventName: "webinar_outcome_tagged",
+        eventId: claim,
+        contactId: contact.id,
+        webinarRegistrationId: registration.id,
+      });
       await recordWebinarContact({
         email: contact.email,
         subscribe: false,
+        clearTags: claimed ? OUTCOME_TAGS : [],
         tags,
         fields: { "webinar:watch-minutes": String(watch), last_funnel: "webinar" },
       });
     } catch (error) {
       console.error("attendance_ac_sync_failed", error instanceof Error ? error.message : "unknown");
+      if (claimed) await releaseEvent(claim).catch(() => undefined);
     }
   }
 }
@@ -92,15 +111,7 @@ export async function handleZoomEvent(body: ZoomBody) {
   const session = await findSessionByZoom({ meetingId, occurrenceId, startIso });
 
   if (body.event === "recording.completed") {
-    const ready = await latestCompletedRecording(meetingId || zoomMeetingId());
-    if (session && ready?.shareUrl) {
-      await updateSession(session.id, {
-        replay_share_url: ready.shareUrl,
-        replay_passcode: ready.passcode || null,
-        replay_ready_at: new Date().toISOString(),
-      });
-    }
-    return { ok: true, staged: Boolean(ready) };
+    return { ok: true, published: await publishReadyReplays() };
   }
 
   if (body.event === "meeting.registration_created") {

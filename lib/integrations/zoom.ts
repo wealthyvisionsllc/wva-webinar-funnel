@@ -1,11 +1,4 @@
-import {
-  recordingReady,
-  selectLatestCompleted,
-  type ZoomRecordingMeeting,
-} from "@/lib/zoom/replay";
-
-export type { ZoomRecordingMeeting };
-export { recordingReady, selectLatestCompleted };
+import type { ZoomRecordingMeeting } from "@/lib/zoom/recordings";
 
 type TokenCache = { token: string; expiresAt: number };
 let tokenCache: TokenCache | null = null;
@@ -139,13 +132,4 @@ export async function listMeetingRecordings(meetingId = zoomMeetingId()) {
     if (key) unique.set(key, meeting);
   }
   return [...unique.values()];
-}
-
-export async function listUserRecordings() {
-  return listMeetingRecordings();
-}
-
-export async function latestCompletedRecording(meetingId = zoomMeetingId()) {
-  const recordings = await listMeetingRecordings(meetingId);
-  return selectLatestCompleted(recordings, meetingId);
 }

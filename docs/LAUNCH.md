@@ -49,7 +49,7 @@ After approval:
 3. Add GitHub variable `WEBINAR_JOBS_URL` pointing at `/api/cron/jobs`.
 4. Uncomment the `schedule` block in the workflow.
 
-The job generates sessions, classifies completed-session attendance, and stages completed Zoom recordings. It does not send email.
+The job generates sessions, classifies completed-session attendance, and publishes completed Zoom recordings. It does not send email.
 
 ## Production deployment plan
 
@@ -74,4 +74,4 @@ The job generates sessions, classifies completed-session attendance, and stages 
 - Confirm ActiveCampaign, not the app, sent confirmation.
 - Confirm late test registration did not receive a past reminder tag.
 - 7:00 / 7:45 / 8:00 PM ET: AC reminder and live-now automations, if approved and active.
-- After the session: job classifies attendance and stages the recording. Do not publish the replay until Abel approves.
+- After the session: the job classifies attendance and publishes the Zoom recording at `/replay` once Zoom finishes it. Confirm it plays. To take it down, untick "Show replay" in `/admin/sessions`; it stays down.

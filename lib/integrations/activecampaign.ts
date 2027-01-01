@@ -12,6 +12,8 @@ export const AC_TAGS = {
   webinarRemind15m: "webinar:remind-15m",
   webinarLiveNow: "webinar:live-now",
   webinarNurture: "webinar:nurture",
+  replayClicked: "replay:link-clicked",
+  webinarApplied: "webinar:applied",
   purchaseBasics: "purchase:basics",
   purchasePlaybook: "purchase:ice-playbook",
   activeMember: "Active Community Member",
@@ -27,6 +29,7 @@ export const AC_TAG_IDS: Record<string, string> = {
   "webinar:offer-reached": "129",
   "webinar:no-show": "131",
   "webinar:left-before-offer": "132",
+  "replay:link-clicked": "142",
   "client:vip-onboarding": "133",
   "purchase:basics": "134",
   "purchase:ice-playbook": "149",
@@ -36,6 +39,7 @@ export const AC_TAG_IDS: Record<string, string> = {
   "webinar:remind-15m": "146",
   "webinar:live-now": "147",
   "webinar:nurture": "148",
+  "webinar:applied": "151",
 };
 
 export const AC_FIELD_IDS: Record<string, string> = {
@@ -83,7 +87,16 @@ const GUARDED = new Set<string>([
   AC_TAGS.webinarLeftBeforeOffer,
 ]);
 
-const REENTRY_TAGS = [
+/** What a contact did at one session. Replaced when their next session is classified. */
+export const OUTCOME_TAGS: string[] = [
+  AC_TAGS.webinarAttended,
+  AC_TAGS.webinarOffer,
+  AC_TAGS.webinarNoShow,
+  AC_TAGS.webinarLeftBeforeOffer,
+  AC_TAGS.replayClicked,
+];
+
+export const REENTRY_TAGS: string[] = [
   AC_TAGS.webinarRegistered,
   AC_TAGS.webinarRemind24h,
   AC_TAGS.webinarRemind3h,
@@ -158,11 +171,11 @@ export async function isClientContact(contactId: string) {
   return CLIENT_TAG_IDS.some((id) => ids.includes(id));
 }
 
-export async function removeTag(contactId: string, name: string) {
-  const tag = AC_TAG_IDS[name];
-  if (!tag) return;
+export async function removeTags(contactId: string, names: string[]) {
+  const tags = names.map((name) => AC_TAG_IDS[name]).filter(Boolean);
+  if (!tags.length) return;
   const rows = await contactTagRows(contactId);
-  for (const row of rows.filter((item) => item.tag === tag && item.id)) {
+  for (const row of rows.filter((item) => tags.includes(item.tag) && item.id)) {
     await ac(`/contactTags/${row.id}`, { method: "DELETE" });
   }
 }
@@ -239,24 +252,84 @@ export async function recordWebinarContact(input: {
   subscribe: boolean;
   tags?: string[];
   fields?: Record<string, string>;
-  reenter?: boolean;
+  /** Removed before `tags` are added, so automations that start on them run again. */
+  clearTags?: string[];
 }) {
   if (!acConfigured()) return { ok: false as const, skipped: true, error: "ActiveCampaign is not configured" };
   const contactId = await syncContact(input);
   if (input.subscribe) await addToWebinarList(contactId);
   if (input.fields) await writeFields(contactId, input.fields);
-  if (input.reenter) {
-    for (const tag of REENTRY_TAGS) await removeTag(contactId, tag);
-  }
+  await removeTags(contactId, input.clearTags || []);
   for (const tag of input.tags || []) await addTag(contactId, tag);
   return { ok: true as const, contactId };
+}
+
+/** Sales follow-ups that ask people to apply: left before the offer, saw the offer, clicked the replay. */
+const APPLY_FOLLOW_UPS = ["38", "39", "40"];
+
+type Run = { id: string; automation: string; status: string };
+
+/** Ends one applicant's sales follow-ups and cancels their waiting emails. */
+async function endFollowUps(contactId: string) {
+  const data = await ac(`/contacts/${contactId}/contactAutomations?limit=2500`);
+  const runs = ((data.contactAutomations as Run[] | undefined) || []).filter(
+    (run) => APPLY_FOLLOW_UPS.includes(String(run.automation)) && String(run.status) === "1",
+  );
+  // Checked here so a contact search that ignores its filter can't end other people's emails.
+  if (!runs.length || !(await contactTagIds(contactId)).includes(AC_TAG_IDS[AC_TAGS.webinarApplied])) return 0;
+  for (const run of runs) {
+    await ac(`/contactAutomations/${run.id}`, {
+      method: "PUT",
+      body: JSON.stringify({ contactAutomation: { status: 2, completed: true } }),
+    });
+    const after = (await ac(`/contactAutomations/${run.id}`)).contactAutomation as Run | undefined;
+    if (String(after?.status) !== "2") throw new Error(`Follow-up run ${run.id} is still active`);
+  }
+  return runs.length;
+}
+
+/**
+ * Checks everyone tagged as an applicant. The first follow-up email waits at least
+ * three hours, so running this on a schedule covers people who enter one after they applied.
+ */
+export async function endApplicantFollowUps() {
+  const result = { checked: 0, ended: 0, errors: [] as string[] };
+  if (!acConfigured()) return result;
+  const pageSize = 100;
+  for (let offset = 0; ; offset += pageSize) {
+    const data = await ac(
+      `/contacts?tagid=${AC_TAG_IDS[AC_TAGS.webinarApplied]}&status=-1&limit=${pageSize}&offset=${offset}`,
+    );
+    const contacts = (data.contacts as { id: string }[] | undefined) || [];
+    for (const contact of contacts) {
+      result.checked += 1;
+      try {
+        result.ended += await endFollowUps(contact.id);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "unknown";
+        console.error("follow_up_end_failed", message);
+        result.errors.push(message);
+      }
+    }
+    if (contacts.length < pageSize) return result;
+  }
+}
+
+/** Tags an applicant so their sales follow-ups end. Never adds a new contact. */
+export async function markApplied(email: string) {
+  if (!acConfigured()) return false;
+  const contact = await findContact(email);
+  if (!contact) return false;
+  await addTag(contact.id, AC_TAGS.webinarApplied);
+  await endFollowUps(contact.id);
+  return true;
 }
 
 export async function reenterConfirmation(email: string) {
   if (!acConfigured()) return { ok: false as const, skipped: true };
   const contact = await findContact(email);
   if (!contact) return { ok: false as const, skipped: true };
-  await removeTag(contact.id, AC_TAGS.webinarRegistered);
+  await removeTags(contact.id, [AC_TAGS.webinarRegistered]);
   await addTag(contact.id, AC_TAGS.webinarRegistered);
   return { ok: true as const, contactId: contact.id };
 }

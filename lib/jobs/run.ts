@@ -1,7 +1,8 @@
-import { ensureUpcomingSessions, listSessions, updateSession } from "@/lib/db/repo";
-import { latestCompletedRecording } from "@/lib/integrations/zoom";
+import { endApplicantFollowUps } from "@/lib/integrations/activecampaign";
+import { ensureUpcomingSessions, updateSession } from "@/lib/db/repo";
 import { classifySessionAttendance } from "@/lib/zoom/events";
 import { deriveSessionStatus } from "@/lib/webinar/schedule";
+import { publishReadyReplays } from "@/lib/zoom/replay";
 
 export async function runWebinarJobs() {
   if (process.env.WEBINAR_JOBS_ENABLED !== "true") {
@@ -18,27 +19,18 @@ export async function runWebinarJobs() {
     }
   }
 
-  let staged = 0;
+  let published = 0;
   try {
-    const ready = await latestCompletedRecording();
-    const current = await listSessions();
-    const match = ready?.sessionDate
-      ? current.find(
-          (session) =>
-            Math.abs(new Date(session.scheduledStartAt).getTime() - Date.parse(ready.sessionDate)) < 60 * 60_000,
-        )
-      : null;
-    if (match && ready?.shareUrl && !match.replayPublished) {
-      await updateSession(match.id, {
-        replay_share_url: ready.shareUrl,
-        replay_passcode: ready.passcode || null,
-        replay_ready_at: new Date().toISOString(),
-      });
-      staged = 1;
-    }
+    published = await publishReadyReplays();
   } catch (error) {
-    console.error("replay_stage_failed", error instanceof Error ? error.message : "unknown");
+    console.error("replay_publish_failed", error instanceof Error ? error.message : "unknown");
   }
 
-  return { ok: true, enabled: true, sessions: sessions.length, classified: classified.length, staged };
+  const followUps = await endApplicantFollowUps().catch((error) => {
+    const message = error instanceof Error ? error.message : "unknown";
+    console.error("follow_up_check_failed", message);
+    return { errors: [message] };
+  });
+
+  return { ok: true, enabled: true, sessions: sessions.length, classified: classified.length, published, followUps };
 }

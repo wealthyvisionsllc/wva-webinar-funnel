@@ -6,6 +6,7 @@ const links = [
   ["/admin/sessions", "Webinar Sessions"],
   ["/admin/registrations", "Registrations"],
   ["/admin/contacts", "Contacts"],
+  ["/admin/applications", "Applications"],
   ["/admin/orders", "Course Orders"],
   ["/admin/analytics", "Analytics"],
   ["/admin/automations", "Automations"],

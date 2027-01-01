@@ -60,6 +60,7 @@ export type WebinarSession = {
   replayPublished: boolean;
   replayShareUrl: string | null;
   replayPasscode: string | null;
+  replayReadyAt: string | null;
   overrideKind: "none" | "canceled" | "rescheduled" | "special";
   createdAt: string;
   updatedAt: string;

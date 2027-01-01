@@ -197,6 +197,33 @@ export async function getRegistrationRecord(lookup: RegistrationLookup) {
   };
 }
 
+/** Marks the contact's newest registration as applied. Null when they never registered. */
+export async function markLatestRegistrationApplied(contactId: string, status: "qualified" | "not_qualified") {
+  const db = getAdminDb();
+  const { data, error } = await db
+    .from("webinar_registrations")
+    .select("id")
+    .eq("contact_id", contactId)
+    .order("registered_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  await updateRegistration(data.id, { application_status: status });
+  return data.id as string;
+}
+
+export async function hasApplied(contactId: string) {
+  const { data, error } = await getAdminDb()
+    .from("funnel_events")
+    .select("event_id")
+    .eq("event_name", "application_completed")
+    .eq("contact_id", contactId)
+    .limit(1);
+  if (error) throw error;
+  return Boolean(data?.length);
+}
+
 export async function updateRegistration(id: string, patch: Record<string, unknown>) {
   const db = getAdminDb();
   const { error } = await db
@@ -227,6 +254,31 @@ export async function recordEvent(input: {
     { onConflict: "event_id" },
   );
   if (error && error.code !== "23505") throw error;
+}
+
+/** Records a one-time event. False when it was already recorded, even by a parallel request. */
+export async function claimEvent(input: {
+  eventName: string;
+  eventId: string;
+  contactId: string;
+  webinarRegistrationId: string;
+}) {
+  const db = getAdminDb();
+  const { error } = await db.from("funnel_events").insert({
+    event_name: input.eventName,
+    event_id: input.eventId,
+    contact_id: input.contactId,
+    webinar_registration_id: input.webinarRegistrationId,
+  });
+  if (error?.code === "23505") return false;
+  if (error) throw error;
+  return true;
+}
+
+export async function releaseEvent(eventId: string) {
+  const db = getAdminDb();
+  const { error } = await db.from("funnel_events").delete().eq("event_id", eventId);
+  if (error) throw error;
 }
 
 export async function scheduleReminders(registration: WebinarRegistration, session: WebinarSession, emailConsent: boolean, smsConsent: boolean) {

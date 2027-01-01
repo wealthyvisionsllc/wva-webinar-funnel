@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Mail, Users } from "lucide-react";
-import { offer } from "@/config/app";
+import { offer, webinarDefaults } from "@/config/app";
 import { Footer } from "@/components/layout/footer";
 import { FunnelHeader, FunnelLoading } from "@/components/layout/funnel-header";
 import { Countdown } from "@/components/webinar/countdown";
@@ -99,7 +99,7 @@ export function ThankYouClient() {
             <article className="event-panel">
               <div>
                 <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
-                <h2>Day Trading for Faith-Driven Individuals</h2>
+                <h2>{webinarDefaults.title}</h2>
                 <p>{data.session.displayDateTime}</p>
               </div>
               <Countdown session={data.session} />

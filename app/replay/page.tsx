@@ -1,10 +1,11 @@
+import { webinarDefaults } from "@/config/app";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ReplayClient } from "@/components/webinar/replay-client";
 import { getPublishedContent } from "@/lib/content/published";
 import { pageCanonical } from "@/lib/seo";
 
-export const metadata = { title: "Day Trading for Faith-Driven Individuals Replay", robots: { index: false, follow: false }, ...pageCanonical("/replay") };
+export const metadata = { title: `${webinarDefaults.title} Replay`, robots: { index: false, follow: false }, ...pageCanonical("/replay") };
 
 async function ReplayContent() {
   await connection();

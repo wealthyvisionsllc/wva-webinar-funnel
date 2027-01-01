@@ -27,8 +27,8 @@ export const brand = {
 } as const;
 
 export const webinarDefaults = {
-  title: "Day Trading for Faith-Driven Individuals",
-  subtitle: "A structured, faith-centered approach for adults with real responsibilities.",
+  title: "How to Follow Your Own Trading Rules",
+  subtitle: "A structured approach for traders with jobs, families and real responsibilities.",
   weekday: 0,
   hour: 20,
   minute: 0,

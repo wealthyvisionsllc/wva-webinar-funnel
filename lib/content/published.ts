@@ -40,17 +40,25 @@ export const defaultPublishedContent: PublishedContent = {
   curriculum: [...specialOffer.curriculum],
 };
 
-const staleWebinarTitles = new Set(["The Trading Independence Masterclass"]);
+const staleWebinarTitles = new Set(["The Trading Independence Masterclass", "Day Trading for Faith-Driven Individuals"]);
 const staleHeroTitles = new Set([
   "A Structured Approach to Day Trading",
   "A Better Approach to Day Trading",
   "Learn A Better Approach to Day Trading",
+  "There's a Better Way to Approach Day Trading",
 ]);
 const staleHeroAccents = new Set([
   "for Adults With Real Responsibilities.",
   "for Adults With Real Responsibilities",
   "for Faith-Driven Individuals.",
+  "for Faith-Driven Individuals",
 ]);
+const staleHeroBodies = new Set([
+  "Discover the three pillars of becoming a disciplined, independent trader and how to develop them through a structured, faith-centered approach — regardless of your current level of experience.",
+]);
+// Saving any setting in the admin stores every field, so old FAQs can be saved without being edited.
+const staleFaqAnswer =
+  "Adults with real responsibilities, at any experience level, who want a structured path to independence.";
 
 function currentCopy(value: string | undefined, fallback: string, stale: Set<string>) {
   const text = value?.trim() || "";
@@ -73,9 +81,13 @@ export async function getPublishedContent(): Promise<PublishedContent> {
     webinarTitle: currentCopy(stored.webinarTitle, defaultPublishedContent.webinarTitle, staleWebinarTitles),
     heroTitle: currentCopy(stored.heroTitle, defaultPublishedContent.heroTitle, staleHeroTitles),
     heroAccent: currentCopy(stored.heroAccent, defaultPublishedContent.heroAccent, staleHeroAccents),
+    heroBody: currentCopy(stored.heroBody, defaultPublishedContent.heroBody, staleHeroBodies),
     applyUrl: currentApplyUrl(stored.applyUrl),
     courseAccessUrl: stored.courseAccessUrl?.trim() || process.env.COURSE_ACCESS_URL || offer.accessUrl,
-    faqs: stored.faqs?.length ? stored.faqs : defaultPublishedContent.faqs,
+    faqs:
+      stored.faqs?.length && !stored.faqs.some(([, answer]) => answer === staleFaqAnswer)
+        ? stored.faqs
+        : defaultPublishedContent.faqs,
     curriculum: stored.curriculum?.length ? stored.curriculum : defaultPublishedContent.curriculum,
   };
 }

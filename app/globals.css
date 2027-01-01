@@ -242,7 +242,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   color: var(--faint); font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
 }
 
-.discover-card, .reason-card, .quote-card, .hstep, .story {
+.discover-card, .reason-card, .bridge-card, .quote-card, .hstep, .story {
   background: #fff; border: 1px solid var(--line); border-radius: 24px;
   box-shadow: 0 1px 2px rgba(12,13,18,.04), 0 10px 24px -16px rgba(12,13,18,.16);
 }
@@ -310,6 +310,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .reason-card {
   display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 22px;
 }
+.bridge-card { padding: 24px; }
+.bridge-card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 22px; }
+.bridge-card svg { flex: none; color: var(--muted); }
+.bridge-card p { margin: 0; }
+.bridge-turn { max-width: 720px; margin: 36px auto 0; text-align: center; }
+.bridge-turn p { margin: 0; }
+.bridge-turn .bridge-turn-lead { margin-bottom: 10px; color: var(--text); font-size: clamp(21px, 2.4vw, 26px); font-weight: 700; line-height: 1.35; }
 .quote-card { padding: 24px; margin: 24px 0 0; }
 .quote-card p:first-child { color: var(--text); font-size: 20px; }
 

@@ -1,10 +1,11 @@
+import { webinarDefaults } from "@/config/app";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { LiveClient } from "@/components/webinar/live-client";
 import { getPublishedContent } from "@/lib/content/published";
 import { pageCanonical } from "@/lib/seo";
 
-export const metadata = { title: "Day Trading for Faith-Driven Individuals", robots: { index: false, follow: false }, ...pageCanonical("/live") };
+export const metadata = { title: webinarDefaults.title, robots: { index: false, follow: false }, ...pageCanonical("/live") };
 
 async function LiveContent() {
   await connection();

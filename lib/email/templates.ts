@@ -1,3 +1,4 @@
+import { webinarDefaults } from "@/config/app";
 import { siteUrl } from "@/lib/env";
 import { formatEasternDate, formatEasternTime } from "@/lib/webinar/timezone";
 import type { Contact, WebinarSession } from "@/types/funnel";
@@ -26,7 +27,7 @@ export function confirmationEmail(contact: Contact, session: WebinarSession, acc
     subject: "You're registered for Sunday's masterclass",
     text: `Hey ${contact.firstName},
 
-Your seat is saved for Day Trading for Faith-Driven Individuals.
+Your seat is saved for ${webinarDefaults.title}.
 
 ${sessionLines(session, accessUrl)}
 

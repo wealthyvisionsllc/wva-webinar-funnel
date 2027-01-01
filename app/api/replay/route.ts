@@ -18,7 +18,7 @@ export async function GET() {
   }
 
   if (process.env.REPLAY_OVERRIDE_URL) {
-    return Response.json({ available: true, url: process.env.REPLAY_OVERRIDE_URL, title: "Day Trading for Faith-Driven Individuals" });
+    return Response.json({ available: true, url: process.env.REPLAY_OVERRIDE_URL, title: webinarDefaults.title });
   }
   return Response.json({ available: false });
 }

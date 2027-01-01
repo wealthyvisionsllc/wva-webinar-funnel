@@ -1,3 +1,4 @@
+import { webinarDefaults } from "@/config/app";
 import { siteUrl } from "@/lib/env";
 import type { WebinarSession } from "@/types/funnel";
 
@@ -8,8 +9,8 @@ function stamp(date: Date) {
 export function calendarDetails(session: WebinarSession) {
   const start = new Date(session.scheduledStartAt);
   const end = new Date(start.getTime() + session.durationMinutes * 60_000);
-  const title = "Day Trading for Faith-Driven Individuals";
-  const details = `Join Day Trading for Faith-Driven Individuals. Access: ${siteUrl()}/live`;
+  const title = `Live Masterclass: ${webinarDefaults.title}`;
+  const details = `Join the live masterclass, ${webinarDefaults.title}. Access: ${siteUrl()}/live`;
   const location = `${siteUrl()}/live`;
   return { start, end, title, details, location };
 }

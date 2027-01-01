@@ -51,6 +51,35 @@ async function HomeContent() {
           </div>
         </section>
 
+        <section className="section mist" id="bridge">
+          <div className="wrap">
+            <header className="section-head section-head--center">
+              <p className="eyebrow rv">{landing.bridge.eyebrow}</p>
+              <h2 className="rv">{landing.bridge.title}</h2>
+            </header>
+            <div className="cards-3">
+              {landing.bridge.items.map(([title, body]) => (
+                <article className="bridge-card rv" key={title}>
+                  <h3>
+                    <X size={20} strokeWidth={2.6} aria-hidden />
+                    {title}
+                  </h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+            <div className="bridge-turn rv">
+              <p className="bridge-turn-lead">{landing.bridge.turn}</p>
+              <p>{landing.bridge.honest}</p>
+            </div>
+            <div className="section-cta section-cta--center">
+              <RegisterButton source="bridge" className="cta big">
+                {content.heroCta}
+              </RegisterButton>
+            </div>
+          </div>
+        </section>
+
         <section className="section" id="pillars">
           <div className="wrap">
             <header className="section-head section-head--center">

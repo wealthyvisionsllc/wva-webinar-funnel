@@ -63,12 +63,7 @@ export async function POST(request: Request) {
       attribution: parsed.data.attribution || {},
     });
 
-    await scheduleReminders(
-      registration,
-      session,
-      contact.emailMarketingConsent,
-      contact.smsMarketingConsent,
-    );
+    await scheduleReminders(registration, session, contact.smsMarketingConsent);
 
     // Zoom, ActiveCampaign and Close take dozens of calls. The seat is already
     // saved, so run them once the visitor has their response.

@@ -191,7 +191,8 @@ Abel
 ## Suppression and ownership
 
 - Confirmation is transactional and still sends if marketing consent is off.
-- Reminders require marketing consent and skip unsubscribed or suppressed contacts.
+- Confirmation, reminders, live-now, and replay logistics are session emails. They do not require the educational-email checkbox. Unsubscribed contacts stay unsubscribed and do not receive reminder tags.
+- Nurture and other educational sequences still require marketing consent.
 - Contacts tagged Active Community Member (105) are excluded from marketing tags and sequences.
 - ActiveCampaign is the only sender for confirmation, reminders, nurture, and post-webinar follow-up.
 - Those automations stay inactive until Abel approves.

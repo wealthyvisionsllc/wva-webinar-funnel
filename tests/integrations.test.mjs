@@ -81,10 +81,13 @@ test("registration counts come from Supabase seats, not ActiveCampaign list size
   assert.doesNotMatch(subscribeFn, /webinar:registered|addTag/);
 });
 
-test("unsubscribed contacts stay suppressed for marketing reminders", () => {
-  const contact = { emailMarketingConsent: false, unsubscribedAt: "2026-12-01T00:00:00.000Z" };
-  const confirmationAllowed = true;
-  const marketingAllowed = contact.emailMarketingConsent && !contact.unsubscribedAt;
-  assert.equal(confirmationAllowed, true);
-  assert.equal(marketingAllowed, false);
+test("session reminders do not require marketing consent, and unsubscribed contacts stay suppressed", () => {
+  const optedOut = { emailMarketingConsent: false, unsubscribedAt: null };
+  const unsubscribed = { emailMarketingConsent: true, unsubscribedAt: "2026-12-01T00:00:00.000Z" };
+  const reminderAllowed = (contact) => !contact.unsubscribedAt;
+  const nurtureAllowed = (contact) => contact.emailMarketingConsent && !contact.unsubscribedAt;
+  assert.equal(reminderAllowed(optedOut), true);
+  assert.equal(nurtureAllowed(optedOut), false);
+  assert.equal(reminderAllowed(unsubscribed), false);
+  assert.equal(nurtureAllowed(unsubscribed), false);
 });

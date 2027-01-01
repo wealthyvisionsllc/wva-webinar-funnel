@@ -3,7 +3,7 @@ import { siteUrl } from "@/lib/env";
 import { replayPageUrl } from "@/lib/zoom/replay";
 import { getAdminDb } from "@/lib/db/client";
 import { updateContact, updateRegistration } from "@/lib/db/repo";
-import { AC_TAGS, REENTRY_TAGS, isClientContact, recordWebinarContact } from "@/lib/integrations/activecampaign";
+import { AC_TAGS, REENTRY_TAGS, isClientContact, maySubscribe, recordWebinarContact } from "@/lib/integrations/activecampaign";
 import { syncRegistrationToCrm } from "@/lib/integrations/crm";
 import { registerZoomAttendee } from "@/lib/integrations/zoom";
 import { formatEasternDateTime } from "@/lib/webinar/timezone";
@@ -67,7 +67,7 @@ export async function completeRegistrationSideEffects(input: {
     await updateRegistration(registration.id, { zoom_sync_status: "failed" });
   }
 
-  const reminders = reminderEligibility(session.scheduledStartAt, new Date(), contact.emailMarketingConsent);
+  const reminders = reminderEligibility(session.scheduledStartAt, new Date());
   const joinUrl = accessUrlFor(registration);
   try {
     const ac = await recordWebinarContact({
@@ -110,8 +110,15 @@ export async function completeRegistrationSideEffects(input: {
     });
     if (ac.ok) {
       const client = await isClientContact(ac.contactId);
-      const tags = [AC_TAGS.webinarRegistered, ...reminders.filter((item) => item.eligible).map((item) => item.tag)];
-      if (!client && nurtureEligible(session.scheduledStartAt, new Date(), contact.emailMarketingConsent)) {
+      const subscribed = await maySubscribe(ac.contactId);
+      const tags: string[] = [AC_TAGS.webinarRegistered];
+      // Reminders and live-now are session logistics. Apply them for every
+      // registrant whose send time is still ahead, unless ActiveCampaign has
+      // the contact unsubscribed. Do not resubscribe an unsubscribed contact.
+      if (subscribed) {
+        tags.push(...reminders.filter((item) => item.eligible).map((item) => item.tag));
+      }
+      if (subscribed && !client && nurtureEligible(session.scheduledStartAt, new Date(), contact.emailMarketingConsent)) {
         tags.push(AC_TAGS.webinarNurture);
       }
       await recordWebinarContact({

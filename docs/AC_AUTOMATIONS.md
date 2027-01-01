@@ -39,11 +39,11 @@ Verified December 29, 2026: automations 37–40 and 50–57 are drafts (`status`
 
 | ID | Tag | Applied only when |
 | --- | --- | --- |
-| 143 | webinar:remind-24h | 24-hour send time is still in the future and marketing consent is on |
-| 144 | webinar:remind-3h | 3-hour send time is still in the future and marketing consent is on |
-| 145 | webinar:remind-1h | 1-hour send time is still in the future and marketing consent is on |
-| 146 | webinar:remind-15m | 15-minute send time is still in the future and marketing consent is on |
-| 147 | webinar:live-now | Session start is still in the future and marketing consent is on |
+| 143 | webinar:remind-24h | 24-hour send time is still in the future. Marketing consent is not required. Skip unsubscribed contacts. |
+| 144 | webinar:remind-3h | 3-hour send time is still in the future. Marketing consent is not required. Skip unsubscribed contacts. |
+| 145 | webinar:remind-1h | 1-hour send time is still in the future. Marketing consent is not required. Skip unsubscribed contacts. |
+| 146 | webinar:remind-15m | 15-minute send time is still in the future. Marketing consent is not required. Skip unsubscribed contacts. |
+| 147 | webinar:live-now | Session start is still in the future. Marketing consent is not required. Skip unsubscribed contacts. |
 | 148 | webinar:nurture | Session is more than 24 hours away, consent is on, and contact is not tag 105/118/133 |
 | 149 | purchase:ice-playbook | A paid ICE Method Trading Playbook purchase is confirmed |
 
@@ -78,7 +78,11 @@ Tag 151 `webinar:applied` is added when someone submits the application at `/app
 | 40 | WVA — WEB-4: Replay Follow-Up | tag 142 | existing draft 40 | replay emails | unsubscribe |
 | 57 | WVA — WEB-27: Playbook buyer | tag 149 `purchase:ice-playbook` | none | playbook access email | unsubscribe. Inactive. |
 
-Tag 105 is suppressed for nurture and post-webinar sales sequences. Confirmation and reminders still go to a registered contact unless they unsubscribed.
+Tag 105 is suppressed for nurture and post-webinar sales sequences. Confirmation and reminders still go to a registered contact unless they unsubscribed. Reminder tags 143–147 do not depend on the educational-email checkbox.
+
+## Reminder backfill, read only
+
+`GET /api/admin/reminder-backfill` lists January 3, 2027, 8:00 PM ET registrations that are missing a still-future reminder tag. It does not add tags. `node scripts/list-missing-reminder-tags.mjs` does the same read and refuses to write. Do not run either against production until Abel approves a backfill.
 
 ## UI steps if a draft has to be rebuilt
 

@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { setRegistrationCookie } from "@/lib/auth/registration";
 import {
+  countRegistrations,
   getAssignableSession,
   hitRateLimit,
   recordEvent,
@@ -9,6 +10,7 @@ import {
   upsertContact,
 } from "@/lib/db/repo";
 import { isAllowedRequestOrigin } from "@/lib/env";
+import { sendRegistrationAlert } from "@/lib/notify/registration";
 import { completeRegistrationSideEffects } from "@/lib/registration/complete";
 import { normalizePhone, registrationSchema } from "@/lib/validation";
 import { isRegistrationOpen } from "@/lib/webinar/schedule";
@@ -72,6 +74,19 @@ export async function POST(request: Request) {
         console.error("registration_side_effects_failed", error instanceof Error ? error.message : "unknown");
       }),
     );
+    // Tell the team about a new seat. Signing up twice does not alert twice.
+    if (!duplicate) {
+      after(async () =>
+        sendRegistrationAlert({
+          firstName: contact.firstName,
+          email: contact.email,
+          sessionStartIso: session.scheduledStartAt,
+          source: registration.utmSource,
+          campaign: registration.utmCampaign,
+          total: await countRegistrations(session.id).catch(() => null),
+        }),
+      );
+    }
     await recordEvent({
       eventName: "webinar_registration_completed",
       eventId: `reg_${registration.id}`,

@@ -138,6 +138,15 @@ export async function upsertContact(input: {
   return mapContact(data);
 }
 
+export async function countRegistrations(sessionId: string) {
+  const { count, error } = await getAdminDb()
+    .from("webinar_registrations")
+    .select("id", { count: "exact", head: true })
+    .eq("webinar_session_id", sessionId);
+  if (error) throw error;
+  return count;
+}
+
 export async function registerForSession(input: {
   contact: Contact;
   session: WebinarSession;

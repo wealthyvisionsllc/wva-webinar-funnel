@@ -79,6 +79,9 @@ export function RegistrationForm() {
         <input type="tel" autoComplete="tel" required {...form.register("phone")} />
         {form.formState.errors.phone ? <span className="error">{form.formState.errors.phone.message}</span> : null}
       </label>
+      <button className="cta big" type="submit" disabled={form.formState.isSubmitting}>
+        {form.formState.isSubmitting ? "Saving your seat..." : "Confirm My Free Seat"}
+      </button>
       <label className="check">
         <input
           type="checkbox"
@@ -98,9 +101,6 @@ export function RegistrationForm() {
         <input type="checkbox" {...form.register("smsMarketingConsent")} />
         <span>{consent.smsText} (Optional)</span>
       </label>
-      <button className="cta big" type="submit" disabled={form.formState.isSubmitting}>
-        {form.formState.isSubmitting ? "Saving your seat..." : "Confirm My Free Seat"}
-      </button>
       <p className="muted">You&apos;ll receive your confirmation and reminder emails for this session.</p>
       <p className="muted">
         Read our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms and Conditions</a>.

@@ -62,7 +62,7 @@ export function IceChart({ stage = 0 }: { stage?: number }) {
         <g key={text} className="ice-level">
           <path d={`M${x} ${y}H568`} stroke="#1154ff" strokeDasharray="5 5" />
           <rect x={x - 5} y={y - 26} width={text.length * 10 + 10} height="23" rx="5" fill="#e8efff" />
-          <text x={x} y={y - 9} fontSize="15" fontFamily="monospace" fill="#1154ff">
+          <text x={x} y={y - 9} fontSize="15" fontWeight="600" fill="#1154ff">
             {text}
           </text>
         </g>

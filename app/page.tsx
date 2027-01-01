@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Check, X } from "lucide-react";
+import { Check, Info, X } from "lucide-react";
 import { brand, company } from "@/config/app";
 import { landing } from "@/config/content";
 import { Faq } from "@/components/landing/faq";
@@ -117,7 +117,9 @@ async function HomeContent() {
                 <div className="free-check">
                   {landing.pillars.items.map((item) => (
                     <div className="free-check-row" key={item.title}>
-                      <span>✓</span>
+                      <span>
+                        <Check size={12} strokeWidth={3} aria-hidden />
+                      </span>
                       <i />
                     </div>
                   ))}
@@ -184,7 +186,7 @@ async function HomeContent() {
               <h2 className="rv">{landing.story.title}</h2>
               <p className="story-body">{landing.story.body}</p>
               <p className="story-disclaimer">
-                <span aria-hidden>ⓘ</span>
+                <Info size={16} aria-hidden />
                 <span>
                   {landing.story.disclaimer}{" "}
                   <Link href="/risk">{landing.story.disclaimerLink}</Link>

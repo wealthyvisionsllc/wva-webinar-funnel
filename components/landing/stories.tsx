@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { landing } from "@/config/content";
 
@@ -21,7 +22,7 @@ export function Stories() {
           <p className="rv">{landing.stories.body}</p>
           {!showAll && landing.stories.items.length > PREVIEW_COUNT ? (
             <button type="button" className="stories-more" onClick={() => setShowAll(true)}>
-              {landing.stories.more} →
+              {landing.stories.more} <ArrowRight size={16} aria-hidden />
             </button>
           ) : null}
         </header>

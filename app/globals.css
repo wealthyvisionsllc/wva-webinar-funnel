@@ -76,6 +76,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   letter-spacing: 0.08em; text-transform: uppercase;
   font-family: var(--font-display), var(--font-sans), sans-serif;
 }
+.ice-letter, .ice-close, .step-num, .story-stat strong, .bridge-turn .bridge-turn-lead,
+.apply-steps strong, .apply-section legend, .option-card .option-price {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
 .eyebrow::before, .hero-eyebrow::before {
   content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--neon);
 }
@@ -219,13 +223,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .countdown--inline {
   display: flex; align-items: baseline; gap: 10px; color: #fff; font-size: 13px; flex-wrap: nowrap;
 }
-.countdown-inline-label { opacity: 0.86; }
+.countdown--inline .countdown-inline-label { color: #fff; font-size: 12px; font-weight: 650; letter-spacing: 0.04em; }
 .countdown-inline-unit { display: inline-flex; gap: 4px; align-items: baseline; }
 .countdown--inline .countdown-inline-unit strong {
   display: inline; font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0;
 }
 .countdown--inline .countdown-inline-unit span {
-  opacity: 0.8; font-size: 11px; font-weight: 650; color: #fff;
+  font-size: 12px; font-weight: 650; color: #fff;
   text-transform: uppercase; letter-spacing: 0.04em;
 }
 .cd-cell {
@@ -239,7 +243,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   font-family: var(--font-display), var(--font-sans), sans-serif;
 }
 .countdown span, .cd-cell span {
-  color: var(--faint); font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
 }
 
 .discover-card, .reason-card, .bridge-card, .quote-card, .hstep, .story {
@@ -299,7 +303,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .free-check-row span {
   width: 18px; height: 18px; border-radius: 5px;
   display: grid; place-items: center;
-  background: #1154ff; color: #fff; font-size: 11px; font-weight: 700;
+  background: #1154ff; color: #fff;
 }
 .free-check-row i {
   display: block; height: 8px; border-radius: 999px; background: #d9e4f7;
@@ -502,7 +506,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .stories-band .section-head { margin-bottom: 28px; }
 .stories-band .section-head > p:not(.eyebrow) { max-width: 42ch; margin: 0 auto; }
 .stories-more {
-  display: inline-block; margin-top: 14px; padding: 0; border: 0; background: none;
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 0; border: 0; background: none;
   color: var(--neon); font-weight: 650; font-size: 15px;
 }
 .stories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -736,7 +740,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   border: 1px solid #d6e2ff;
 }
 .event-panel h2 { font-size: clamp(26px, 3vw, 36px); max-width: 16ch; }
-.event-panel .countdown { justify-content: flex-end; }
+.event-panel .countdown { justify-content: flex-end; flex-wrap: nowrap; }
+.event-panel .cd-cell { flex: 0 1 78px; width: auto; min-width: 0; }
+.event-panel .eyebrow { margin-bottom: 12px; }
+.event-panel .muted { margin-top: 12px; }
 .thank-course { padding: 28px; margin-bottom: 24px; }
 .thank-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .thank-icon {
@@ -949,7 +956,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .oto-compare-card h3 { margin: 0 0 12px; font-size: 18px; }
 .oto-compare-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .oto-compare-card li {
-  display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start;
+  display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start;
   font-weight: 600; color: var(--text); font-size: 15px;
 }
 .oto-compare-card--no .fit-mark { background: #fde8e8; color: #b42318; }
@@ -1110,6 +1117,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 
 @media (max-width: 640px) {
+  .event-panel .countdown { gap: 8px; }
+  .event-panel .cd-cell { padding-inline: 2px; }
+  .event-panel .cd-cell span { letter-spacing: 0; }
   .dsc-bar p { max-width: 62vw; }
   .announce-full, .announce-date { display: none; }
   .announce-short { display: inline; }

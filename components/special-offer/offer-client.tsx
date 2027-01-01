@@ -96,7 +96,7 @@ export function SpecialOfferClient() {
             <div className="oto-hero-grid">
               <div className="oto-hero-copy">
                 <h1>{specialOffer.title}</h1>
-                <p>{specialOffer.body[0]}</p>
+                <p>{specialOffer.body[1]}</p>
                 <div className="oto-hero-timer">
                   <p className="eyebrow">Free live event · Sunday @ 8PM EST</p>
                   <Countdown session={session.session || null} compact />

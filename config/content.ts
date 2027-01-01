@@ -11,7 +11,7 @@ export const landing = {
     eyebrow: "Free live masterclass",
     title: "You Know Your Trading Rules.",
     accent: "So Why Do You Keep Breaking Them?",
-    body: "A free live masterclass for traders with jobs, families and real responsibilities. See the three checks I use before entering any trade: Identify, Confirm, Execute.",
+    body: "A free live masterclass for traders with jobs, families and real responsibilities. Learn the ICE Method: a three-step process for deciding when to enter and when to stay out.",
     community: "",
     cta: "Reserve My Free Seat",
     note: "",
@@ -22,8 +22,23 @@ export const landing = {
     "1,000+ traders taught",
     "Faith-based community",
   ],
-  bridge: {
+  condition: {
     eyebrow: "Sound familiar?",
+    title: "Which one sounds like you?",
+    items: [
+      [
+        "You're just getting started",
+        "You want to learn how to day trade, but every video brings another strategy, another indicator, another concept. You don't know where to start or what actually matters.",
+      ],
+      [
+        "You know a lot, and you're still inconsistent",
+        "You understand liquidity, market structure and fair value gaps. Then price reaches your area, and you hesitate, jump in early or drop your plan.",
+      ],
+    ],
+    close: "Different starting points. The same missing piece: a clear process for making the decision.",
+  },
+  bridge: {
+    eyebrow: "What you've already tried",
     title: "You've tried more information. It didn't fix the moment before you click.",
     items: [
       ["Another strategy", "It made sense on a replay. Then price moved without you, and you jumped in anyway."],
@@ -73,9 +88,9 @@ export const landing = {
         body: "Stop guessing at every candle. Learn a clear way to read price, wait for confirmation, and only consider a setup when the conditions are actually there.",
         image: "/images/pillars/market.jpg",
         points: [
-          "How to identify liquidity, market context, and the conditions that may create a trading opportunity",
-          "Why a liquidity sweep alone is not a trade signal",
-          "How the ICE sequence works: Identify, Confirm, then Execute",
+          "How to identify a meaningful liquidity sweep, and why a sweep alone is not a trade signal",
+          "What confirmation looks like before you consider an entry",
+          "How to tell when market conditions don't justify a trade",
         ],
       },
       {
@@ -85,7 +100,7 @@ export const landing = {
         points: [
           "How to recognize impatience, fear, and the urge to force a trade",
           "Why waiting for confirmation is part of the process, not a missed opportunity",
-          "How discipline and self-control protect both your decisions and your peace",
+          "How to judge a trade by the decision you made, not only by profit or loss",
         ],
       },
       {
@@ -101,7 +116,7 @@ export const landing = {
     ],
     close: [],
     freeLive: {
-      title: "It's Free. It's Live. And It's Designed for You.",
+      title: "It's Free. It's Live. There's No Pressure to Buy.",
       body: "Join me live this Sunday. I'll walk through the ICE Method step by step, including how I decide when not to trade.",
       note: "At the end of the masterclass, I'll introduce an opportunity for those seeking additional mentorship, structure, and accountability. There is absolutely no obligation to purchase.",
     },
@@ -173,16 +188,28 @@ export const landing = {
   fit: {
     title: "Is this for you?",
     yes: [
-      "You know your rules, and still break them.",
-      "You've jumped from strategy to strategy.",
+      "You're new and don't know where to start, or you know your rules and still break them.",
+      "You want to make your own trading decisions.",
+      "You're coachable and willing to practice.",
       "Your job and family come first.",
-      "You will take responsibility for your decisions.",
+      "You take responsibility for your decisions.",
     ],
     no: [
-      "You want overnight riches.",
+      "You want to get rich quick.",
       "You want guaranteed profits.",
-      "You want someone else to trade for you.",
-      "You want trading to become your life.",
+      "You want signals to copy.",
+      "You're looking for a shortcut.",
+      "You need trading to fix a money problem right now.",
+    ],
+  },
+  expect: {
+    eyebrow: "Straight talk",
+    title: "What we'll tell you before you start",
+    items: [
+      ["You will have losing trades", "Losing trades are part of trading, even when you follow your plan. Only trade with money you can afford to lose."],
+      ["Consistency takes time", "It comes from practice and honest review. Trading is a skill to develop, not a quick way out of financial pressure."],
+      ["Education is not a guarantee", "We can give you structure, teaching and feedback. We can't promise that you'll be profitable, and nobody else can either."],
+      ["Faith is not a trading edge", "Our faith shapes how we handle risk, discipline and loss. Being faithful to a process doesn't guarantee a financial reward."],
     ],
   },
   stories: {
@@ -223,23 +250,24 @@ export const landing = {
     items: [
       ["Reserve your seat", "Save your place for Sunday."],
       ["Check your email", "Get the join details."],
-      ["Join us live", "Come ready to build a process."],
+      ["Join us live", "Bring a notebook and one honest question."],
     ],
     note: "No obligation to purchase anything.",
   },
   faq: [
-    ["Who is this for?", "Traders with jobs, families and real responsibilities who want a clear process, especially if you know your rules and still break them."],
+    ["Who is this for?", "Traders with jobs, families and real responsibilities. You may be new and unsure where to start, or you may know your rules and still break them."],
     ["Do I have to be a Christian to join?", "No. We're a faith-based community and our values come from that, but everyone is welcome. The masterclass teaches trading."],
     ["Is it free?", "Yes. No purchase is required."],
     ["When is it?", "Sundays at 8 PM Eastern."],
     ["Do I need experience?", "No. Beginners are welcome. You'll see what a clear process looks like before bad habits set in."],
     ["What markets?", "Futures and Forex, including Nasdaq, S&P 500, and Gold."],
-    ["Are results guaranteed?", "No. Trading involves substantial risk."],
+    ["Will you give me signals?", "No. We teach a process so you can learn to make your own decisions."],
+    ["Are results guaranteed?", "No. Trading involves substantial risk, and losing trades are part of it. We teach a skill. We don't promise profits."],
     ["Is there a replay?", "Only when a session replay is made available."],
   ],
   final: {
     title: "Bring the rule you keep breaking.",
-    body: "This Sunday, see three checks that can help you slow down before you click. Free, live, and hosted by a faith-based trading community.",
+    body: "This Sunday, learn three checks that can help you decide when to enter and when to stay out. Free, live, and hosted by a faith-based trading community.",
     community: "",
     invite: "",
     cta: "Reserve My Free Seat",
@@ -253,7 +281,10 @@ export const specialOffer = {
   confirmed: "Your seat is confirmed.",
   before: "Optional next step",
   title: "ICE Method Trading Playbook",
-  body: ["Identify. Confirm. Execute. Your free seat is already saved."],
+  body: [
+    "Your free seat is already saved.",
+    "On Sunday you'll see the ICE Method live. The playbook lets you study and practice the same three steps at your own pace.",
+  ],
   benefitsTitle: "What you get",
   benefits: [
     ["Identify", "Identify key areas of liquidity, market context and conditions that may create a trading opportunity."],
@@ -275,5 +306,6 @@ export const specialOffer = {
     ["Does this affect my seat?", "No. Your free registration is already saved."],
     ["Is this the mentorship?", "No. This is the ICE Method Trading Playbook."],
     ["Is it recurring?", "No. One payment of $27."],
+    ["Will it make me profitable?", "We can't promise that. It's education, and trading involves substantial risk of loss. Your results depend on your own decisions and practice."],
   ],
 } as const;

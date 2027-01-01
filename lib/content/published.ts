@@ -55,10 +55,13 @@ const staleHeroAccents = new Set([
 ]);
 const staleHeroBodies = new Set([
   "Discover the three pillars of becoming a disciplined, independent trader and how to develop them through a structured, faith-centered approach — regardless of your current level of experience.",
+  "A free live masterclass for traders with jobs, families and real responsibilities. See the three checks I use before entering any trade: Identify, Confirm, Execute.",
 ]);
 // Saving any setting in the admin stores every field, so old FAQs can be saved without being edited.
-const staleFaqAnswer =
-  "Adults with real responsibilities, at any experience level, who want a structured path to independence.";
+const staleFaqAnswers = new Set([
+  "Adults with real responsibilities, at any experience level, who want a structured path to independence.",
+  "Traders with jobs, families and real responsibilities who want a clear process, especially if you know your rules and still break them.",
+]);
 
 function currentCopy(value: string | undefined, fallback: string, stale: Set<string>) {
   const text = value?.trim() || "";
@@ -85,7 +88,7 @@ export async function getPublishedContent(): Promise<PublishedContent> {
     applyUrl: currentApplyUrl(stored.applyUrl),
     courseAccessUrl: stored.courseAccessUrl?.trim() || process.env.COURSE_ACCESS_URL || offer.accessUrl,
     faqs:
-      stored.faqs?.length && !stored.faqs.some(([, answer]) => answer === staleFaqAnswer)
+      stored.faqs?.length && !stored.faqs.some(([, answer]) => staleFaqAnswers.has(answer))
         ? stored.faqs
         : defaultPublishedContent.faqs,
     curriculum: stored.curriculum?.length ? stored.curriculum : defaultPublishedContent.curriculum,

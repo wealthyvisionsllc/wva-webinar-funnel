@@ -51,6 +51,26 @@ async function HomeContent() {
           </div>
         </section>
 
+        <section className="section" id="condition">
+          <div className="wrap">
+            <header className="section-head section-head--center">
+              <p className="eyebrow rv">{landing.condition.eyebrow}</p>
+              <h2 className="rv">{landing.condition.title}</h2>
+            </header>
+            <div className="cards-2">
+              {landing.condition.items.map(([title, body]) => (
+                <article className="bridge-card rv" key={title}>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+            <div className="bridge-turn rv">
+              <p className="bridge-turn-lead">{landing.condition.close}</p>
+            </div>
+          </div>
+        </section>
+
         <section className="section mist" id="bridge">
           <div className="wrap">
             <header className="section-head section-head--center">
@@ -244,7 +264,24 @@ async function HomeContent() {
           </div>
         </section>
 
-        <section className="section steps-band" id="how">
+        <section className="section" id="expect">
+          <div className="wrap">
+            <header className="section-head section-head--center">
+              <p className="eyebrow rv">{landing.expect.eyebrow}</p>
+              <h2 className="rv">{landing.expect.title}</h2>
+            </header>
+            <div className="cards-2">
+              {landing.expect.items.map(([title, body]) => (
+                <article className="bridge-card rv" key={title}>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section mist steps-band" id="how">
           <div className="wrap">
             <header className="section-head section-head--center">
               <h2 className="rv">Three steps.</h2>

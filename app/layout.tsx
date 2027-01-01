@@ -17,12 +17,12 @@ export const metadata: Metadata = {
     template: `%s | ${company.name}`,
   },
   description:
-    "A free live masterclass for traders with jobs, families and real responsibilities. See the three checks Abel Melendez uses before entering any trade.",
+    "A free live masterclass for traders with jobs, families and real responsibilities. Learn a three-step process for deciding when to enter and when to stay out.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "You Know Your Trading Rules. So Why Do You Keep Breaking Them?",
     description:
-      "A free live masterclass for traders with jobs, families and real responsibilities. See the three checks Abel Melendez uses before entering any trade.",
+      "A free live masterclass for traders with jobs, families and real responsibilities. Learn a three-step process for deciding when to enter and when to stay out.",
     url: "/",
     siteName: company.name,
     type: "website",

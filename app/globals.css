@@ -390,7 +390,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .fit-card--no li { background: rgba(255,255,255,.04); color: rgba(255,255,255,.88); border: 1px solid rgba(255,255,255,.08); }
 .fit-card--no .fit-mark { background: rgba(255,255,255,.1); color: #fff; }
 
-.steps-band { background: #fff; }
 .steps-track {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
   position: relative;

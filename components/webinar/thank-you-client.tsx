@@ -89,7 +89,7 @@ export function ThankYouClient() {
             )}
             <h1>{data.purchased ? "You're registered. Playbook access is ready." : "You're registered."}</h1>
             <p className="offer-lede">
-              {data.firstName ? `${data.firstName}, your seat is saved.` : "Your seat is saved."} Come Sunday ready to build a process.
+              {data.firstName ? `${data.firstName}, your seat is saved.` : "Your seat is saved."} Before Sunday, write down the trading rule you break most often, or the one question you most want answered.
             </p>
           </div>
         </section>

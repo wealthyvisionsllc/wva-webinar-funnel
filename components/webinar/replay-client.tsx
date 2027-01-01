@@ -67,7 +67,7 @@ export function ReplayClient({
                 <div className="replay-empty">
                   <p className="eyebrow">Replay</p>
                   <h2>A replay is not available yet.</h2>
-                  <p>Only when a session replay is made available.</p>
+                  <p>If a replay is made available, you&apos;ll find it here.</p>
                 </div>
               )}
             </div>
@@ -78,6 +78,7 @@ export function ReplayClient({
               <div>
                 <p className="eyebrow">Next step</p>
                 <h2>Apply for a Strategy Call</h2>
+                <p>Mentorship gives you structure, feedback and accountability. It does not guarantee results.</p>
               </div>
               <a className="cta big" href={applyUrl}>
                 Apply for a Strategy Call

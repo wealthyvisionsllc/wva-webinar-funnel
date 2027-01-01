@@ -281,7 +281,7 @@ export async function releaseEvent(eventId: string) {
   if (error) throw error;
 }
 
-export async function scheduleReminders(registration: WebinarRegistration, session: WebinarSession, emailConsent: boolean, smsConsent: boolean) {
+export async function scheduleReminders(registration: WebinarRegistration, session: WebinarSession, smsConsent: boolean) {
   const db = getAdminDb();
   const start = new Date(session.scheduledStartAt).getTime();
   const now = Date.now();
@@ -317,15 +317,6 @@ export async function scheduleReminders(registration: WebinarRegistration, sessi
           status: start - item.minutesBefore * 60_000 <= now ? "skipped" : "pending",
         })),
     );
-  }
-
-  if (!emailConsent) {
-    // Confirmation is transactional. Marketing reminders still require consent.
-    for (const row of rows) {
-      if (row.channel === "email" && row.message_type !== "confirmation") {
-        row.status = "skipped";
-      }
-    }
   }
 
   await db.from("scheduled_communications").upsert(rows, {
@@ -642,16 +633,13 @@ export async function rescheduleSessionCommunications(session: WebinarSession, o
   const db = getAdminDb();
   const { data: registrations, error } = await db
     .from("webinar_registrations")
-    .select("id, contacts(email_marketing_consent)")
+    .select("id")
     .eq("webinar_session_id", session.id);
   if (error) throw error;
   const rows = registrations || [];
-  // Email reminders need consent. SMS rows only exist when consent was given.
-  const consented = rows.filter(
-    (row) => (row.contacts as unknown as { email_marketing_consent?: boolean } | null)?.email_marketing_consent,
-  );
+  // Email reminders are session logistics for every registrant. SMS rows only exist when consent was given.
   const audiences = [
-    { channel: "email", ids: consented.map((row) => row.id) },
+    { channel: "email", ids: rows.map((row) => row.id) },
     { channel: "sms", ids: rows.map((row) => row.id) },
   ].filter((audience) => audience.ids.length);
 

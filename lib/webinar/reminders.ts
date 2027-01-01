@@ -16,7 +16,7 @@ const reminderTags: Record<string, { tag: string; field: string }> = {
   live_now: { tag: "webinar:live-now", field: "webinar_live_at" },
 };
 
-export function reminderEligibility(sessionStartIso: string, now = new Date(), emailConsent = true): ReminderEligibility[] {
+export function reminderEligibility(sessionStartIso: string, now = new Date()): ReminderEligibility[] {
   const start = new Date(sessionStartIso).getTime();
   return reminderOffsetsMinutes.map((item) => {
     const sendAt = new Date(start - item.minutesBefore * 60_000);
@@ -26,7 +26,8 @@ export function reminderEligibility(sessionStartIso: string, now = new Date(), e
       tag: meta.tag,
       field: meta.field,
       sendAt,
-      eligible: emailConsent && sendAt.getTime() > now.getTime(),
+      // Session reminders are transactional. Marketing consent does not gate them.
+      eligible: sendAt.getTime() > now.getTime(),
     };
   });
 }
